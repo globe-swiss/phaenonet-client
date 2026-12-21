@@ -21,7 +21,7 @@ export const analyticsTypesValues: AnalyticsType[] = ['species', 'altitude'];
 export const altitudeGroupValues: AltitudeGroup[] = ['alt1', 'alt2', 'alt3', 'alt4', 'alt5'];
 
 export const DEFAULT_FILTERS: StatisticFilters = {
-  year: null,
+  year: null!,
   datasource: allValue,
   analyticsType: analyticsTypesValues[0],
   species: allValue,

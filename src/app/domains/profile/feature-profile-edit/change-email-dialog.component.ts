@@ -1,6 +1,6 @@
 import { CdkScrollable } from '@angular/cdk/scrolling';
 
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import {
@@ -21,6 +21,7 @@ import { ChangeEmailData } from './change-email.model';
   selector: 'app-change-email-dialog',
   styleUrls: ['./change-email-dialog.component.scss'],
   templateUrl: './change-email-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatButton,
     MatIcon,

@@ -13,12 +13,12 @@ import moment, { Moment } from 'moment-timezone';
 export class AppMomentDateAdapter extends MomentDateAdapter {
   constructor() {
     const languageService = inject(LanguageService);
-    const matDateLocale = inject(MAT_DATE_LOCALE, { optional: true });
-    const options = inject<MatMomentDateAdapterOptions>(MAT_MOMENT_DATE_ADAPTER_OPTIONS, { optional: true });
+    inject(MAT_DATE_LOCALE, { optional: true });
+    inject<MatMomentDateAdapterOptions>(MAT_MOMENT_DATE_ADAPTER_OPTIONS, { optional: true });
 
-    super(matDateLocale, options);
+    super();
     const locale = languageService.determineCurrentLang();
-    this.setLocale(locale);
+    if (locale) this.setLocale(locale);
   }
 }
 

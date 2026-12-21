@@ -7,7 +7,10 @@ export type TypeGuard<A, B extends A> = (a: A) => a is B;
   standalone: true
 })
 export class TypeGuardPipe implements PipeTransform {
-  transform<A, B extends A>(value: A, typeGuard: TypeGuard<A, B>): B {
-    return typeGuard(value) ? value : undefined;
+  transform<A, B extends A>(value: A | null, typeGuard: TypeGuard<A, B>): B | undefined {
+    if (value != null) {
+      return typeGuard(value) ? value : undefined;
+    }
+    return undefined;
   }
 }

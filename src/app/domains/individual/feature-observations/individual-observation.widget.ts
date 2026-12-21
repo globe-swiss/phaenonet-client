@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { deleteField } from '@angular/fire/firestore';
 import { MatOption } from '@angular/material/core';
 import { MatDatepicker, MatDatepickerInput } from '@angular/material/datepicker';
@@ -27,6 +27,7 @@ import { PhenophaseDialogComponent } from './phenophase-dialog.component';
   selector: 'app-individual-observation-view',
   templateUrl: './individual-observation.widget.html',
   styleUrls: ['./individual-observation.widget.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatSelect,
     MatOption,
@@ -50,23 +51,23 @@ export class ObservationViewComponent implements OnInit {
   protected router = inject(Router);
   protected route = inject(ActivatedRoute);
 
-  @Input() individual$: Observable<Individual>;
-  @Input() isEditable$: Observable<boolean>;
-  @Input() isOwn$: Observable<boolean>;
+  @Input() individual$!: Observable<Individual>;
+  @Input() isEditable$!: Observable<boolean>;
+  @Input() isOwn$!: Observable<boolean>;
 
-  phenophaseObservationsGroups$: Observable<PhenophaseObservationsGroup[]>;
-  staticComments = {};
-  years$: Observable<{ year: number; composedId: string }[]>;
+  phenophaseObservationsGroups$!: Observable<PhenophaseObservationsGroup[]>;
+  staticComments: Record<string, string> = {};
+  years$!: Observable<{ year: number; composedId: string }[]>;
 
   ngOnInit(): void {
     const availablePhenophases$ = this.individual$.pipe(
       filter(i => i !== undefined),
-      map(i => this.masterdataService.getPhenophases(i.species)),
+      map(i => this.masterdataService.getPhenophases(i.species!)),
       mergeAll()
     );
     const availablePhenophaseGroups$ = this.individual$.pipe(
       filter(i => i !== undefined),
-      map(i => this.masterdataService.getPhenophaseGroups(i.species)),
+      map(i => this.masterdataService.getPhenophaseGroups(i.species!)),
       mergeAll()
     );
     const individualObservations$ = this.individual$.pipe(
@@ -96,7 +97,7 @@ export class ObservationViewComponent implements OnInit {
                 phenophase: p,
                 limits: altitudeLimits(
                   individual.altitude,
-                  this.masterdataService.getLimits(individual.species, p.id),
+                  this.masterdataService.getLimits(individual.species!, p.id),
                   this.masterdataService.getPhenoYear()
                 ),
                 observation: observations.find((o: Observation) => o.phenophase === p.id) ?? null,
@@ -155,7 +156,7 @@ export class ObservationViewComponent implements OnInit {
                 observation.individual = detail.individual;
                 observation.individual_id = this.individualService.composedId(detail);
                 observation.phenophase = result.phenophase.id;
-                observation.species = detail.species;
+                observation.species = detail.species!;
                 observation.year = detail.year;
                 observation.user = detail.user;
                 observation.source = source;

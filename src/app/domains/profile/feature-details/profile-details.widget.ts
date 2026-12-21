@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, Input, OnInit, Signal, inject } from '@angular/core';
+import { Component, Input, OnInit, Signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -18,6 +18,7 @@ import { filter, map } from 'rxjs/operators';
   selector: 'app-profile-details',
   templateUrl: './profile-details.widget.html',
   styleUrls: ['./profile-details.widget.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslatePipe, MatIcon, MatTooltip, MatIconButton, CopyClipboardDirective, MatButton, RouterLink, AsyncPipe]
 })
 export class ProfileDetailsComponent implements OnInit {
@@ -26,15 +27,15 @@ export class ProfileDetailsComponent implements OnInit {
   private userService = inject(UserService);
   private router = inject(Router);
 
-  @Input() userId: string;
-  @Input() user$: ReplaySubject<PublicUser>;
+  @Input() userId!: string;
+  @Input() user$!: ReplaySubject<PublicUser>;
 
-  nickname$: Observable<string>;
-  firstname$: Observable<string>;
-  lastname$: Observable<string>;
-  email: Signal<string>;
-  locale$: Observable<string>;
-  isRanger$: Observable<boolean>;
+  nickname$!: Observable<string>;
+  firstname$!: Observable<string>;
+  lastname$!: Observable<string>;
+  email!: Signal<string | null>;
+  locale$!: Observable<string>;
+  isRanger$!: Observable<boolean>;
 
   ngOnInit(): void {
     this.email = this.authService.email;

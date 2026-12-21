@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { IndividualPhenophase } from '@shared/models/individual-phenophase.model';
@@ -14,14 +14,15 @@ import { UserItemComponent } from './user-item.component';
   selector: 'app-follow-list',
   templateUrl: './follow-list.widget.html',
   styleUrls: ['./follow-list.widget.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [UserItemComponent, ObservationItemComponent, MatButton, RouterLink, AsyncPipe]
 })
 export class FollowListComponent implements OnInit {
   private individualService = inject(IndividualService);
   private userService = inject(UserService);
 
-  followedIndividuals$: Observable<IndividualPhenophase[]>;
-  followedUsers$: Observable<PublicUser[]>;
+  followedIndividuals$!: Observable<IndividualPhenophase[]>;
+  followedUsers$!: Observable<PublicUser[]>;
   limit$ = new BehaviorSubject<number>(1);
 
   ngOnInit(): void {

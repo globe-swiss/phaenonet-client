@@ -1,7 +1,7 @@
 import { FieldValue } from '@angular/fire/firestore';
 import { SourceType } from './source-type.model';
 
-export class Observation {
+export interface Observation {
   date: Date;
   individual: string;
   individual_id: string;

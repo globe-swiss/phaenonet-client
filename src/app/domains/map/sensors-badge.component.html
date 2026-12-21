@@ -1,10 +1,10 @@
 @if (sensorLiveData?.ts) {
   <div class="sensor-badge">
-    <img class="sensor-badge__icon" src="assets/img/ico_temperature.png" />
+    <img class="sensor-badge__icon" src="assets/img/ico_temperature.png" alt="Temperature icon" />
     <span class="sensor-badge__text sensor-badge__text--air">{{
       sensorLiveData.at ? (sensorLiveData.at | number: '.1-1') + '°C ' : 'n/a'
     }}</span>
-    <img class="sensor-badge__icon" src="assets/img/ico_humidity.png" />
+    <img class="sensor-badge__icon" src="assets/img/ico_humidity.png" alt="Humidity icon" />
     <span class="sensor-badge__text sensor-badge__text--air">{{
       sensorLiveData.ah ? (sensorLiveData.ah | number: '.1-1') + '% ' : 'n/a'
     }}</span>

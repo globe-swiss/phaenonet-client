@@ -1,4 +1,14 @@
-import { Component, effect, inject, OnDestroy, OnInit, signal, Signal, WritableSignal } from '@angular/core';
+import {
+  Component,
+  effect,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  Signal,
+  WritableSignal,
+  ChangeDetectionStrategy
+} from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatOption } from '@angular/material/core';
@@ -25,6 +35,7 @@ import { ChangePasswordData } from './change-password.model';
 @Component({
   templateUrl: './profile-edit.page.html',
   styleUrls: ['./profile-edit.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslatePipe,
     FormsModule,
@@ -50,14 +61,14 @@ export class ProfileEditComponent extends BaseDetailComponent<PhenonetUser> impl
   private authService = inject(AuthService);
 
   editForm: FormGroup<{
-    nickname: FormControl<string>;
-    firstname: FormControl<string>;
-    lastname: FormControl<string>;
-    locale: FormControl<string>;
+    nickname: FormControl<string | null>;
+    firstname: FormControl<string | null>;
+    lastname: FormControl<string | null>;
+    locale: FormControl<string | null>;
   }>;
   private subscriptions = new Subscription();
-  private initialLanguage: string;
-  email: Signal<string>;
+  private initialLanguage!: string;
+  email!: Signal<string | null>;
   formInitialized: WritableSignal<boolean> = signal(false);
 
   constructor() {
@@ -76,9 +87,9 @@ export class ProfileEditComponent extends BaseDetailComponent<PhenonetUser> impl
     // updates validator once the user is set - enabling to save the page entering the current username
     effect(() => {
       this.editForm
-        .get('nickname')
+        .get('nickname')!
         .setAsyncValidators(this.publicUserService.uniqueNicknameValidator(this.userService.user()?.nickname));
-      this.editForm.get('nickname')?.updateValueAndValidity();
+      this.editForm.get('nickname')!.updateValueAndValidity();
     });
   }
 
@@ -103,7 +114,7 @@ export class ProfileEditComponent extends BaseDetailComponent<PhenonetUser> impl
   save() {
     this.detailSubject$.pipe(first()).subscribe(detail => {
       // merge the detail with the new values from the form
-      const user: PhenonetUser = { ...detail, ...this.editForm.value };
+      const user: PhenonetUser = { ...detail, ...this.editForm.value } as PhenonetUser;
 
       this.userService.upsert('ProfileEditPage.save', user, this.detailId).subscribe(() => {
         void this.router.navigate(['profile']);

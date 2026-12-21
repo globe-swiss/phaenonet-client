@@ -17,12 +17,12 @@
               minlength="3"
               required
             />
-            @if (editForm.get('nickname').hasError('existingNickname')) {
+            @if (editForm.get('nickname')?.hasError('existingNickname')) {
               <mat-error>
                 {{ 'Dieser Nickname ist bereits vergeben.' | translate }}
               </mat-error>
             }
-            @if (editForm.get('nickname').hasError('minlength')) {
+            @if (editForm.get('nickname')?.hasError('minlength')) {
               <mat-error>
                 {{ 'Der Nickname muss mindestens 3 Zeichen lang sein.' | translate }}
               </mat-error>

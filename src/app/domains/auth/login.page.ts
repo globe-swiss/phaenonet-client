@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatAnchor, MatButton } from '@angular/material/button';
 import { MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle } from '@angular/material/card';
@@ -13,6 +13,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   selector: 'app-login',
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatCard,
     MatCardHeader,
@@ -46,7 +47,7 @@ export class LoginComponent implements OnInit {
 
   login(): void {
     this.authService
-      .login(this.loginForm.controls.email.value.trim(), this.loginForm.controls.password.value)
+      .login(this.loginForm.controls.email.value!.trim(), this.loginForm.controls.password.value!)
       .subscribe(success => {
         if (success) {
           this.onLoginSuccess();

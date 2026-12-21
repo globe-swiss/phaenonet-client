@@ -1,4 +1,13 @@
-import { Component, ElementRef, OnDestroy, OnInit, signal, viewChild, inject } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  signal,
+  viewChild,
+  inject,
+  ChangeDetectionStrategy
+} from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { allValue } from '@shared/models/source-type.model';
 import { MasterdataService } from '@shared/services/masterdata.service';
@@ -19,6 +28,7 @@ import { Analytics, AnalyticsValue } from './statistics-yearly.model';
   selector: 'app-yearly-graph',
   templateUrl: './yearly-graph.widget.html',
   styleUrls: ['./yearly-graph.widget.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true
 })
 export class YearlyGraphComponent implements OnInit, OnDestroy {
@@ -35,8 +45,8 @@ export class YearlyGraphComponent implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
   svgComponentHeight = signal(0); // height used to scale the svg component
 
-  private data: Analytics[];
-  private year: null | number; // null if all year
+  private data: Analytics[] = [];
+  private year: null | number = null; // null if all year
   private availableYears: number[] = [];
 
   ngOnInit() {
@@ -78,7 +88,7 @@ export class YearlyGraphComponent implements OnInit, OnDestroy {
   private drawChart() {
     const svg = select<SVGGraphicsElement, unknown>('#statistics-graph');
 
-    const boundingBox = svg.node()?.getBoundingClientRect();
+    const boundingBox = svg.node()?.getBoundingClientRect() ?? { width: 0, height: 0 };
 
     svg.selectAll('*').remove();
 
@@ -94,9 +104,9 @@ export class YearlyGraphComponent implements OnInit, OnDestroy {
       ? this.getFilteredYearRange()
       : [...new Set(this.data.map(analytics => analytics.altitude_grp))].sort().reverse();
 
-    const resultingDomain = [];
+    const resultingDomain: string[] = [];
     domain.forEach(species => {
-      subdomain.forEach((subdomainKey: number | AltitudeGroup) => {
+      subdomain.forEach((subdomainKey: number | AltitudeGroup | null) => {
         if (subdomainKey) {
           // a all year is set or analytics type is altitude
           resultingDomain.push(`${species}-${subdomainKey}`);
@@ -138,8 +148,8 @@ export class YearlyGraphComponent implements OnInit, OnDestroy {
         .append('line')
         .attr('x1', d => xScale(dateToDOY(analytics.year, d.min)))
         .attr('x2', d => xScale(dateToDOY(analytics.year, d.max)))
-        .attr('y1', _ => y(this.toKey(analytics)) + y.bandwidth() / 2)
-        .attr('y2', _ => y(this.toKey(analytics)) + y.bandwidth() / 2)
+        .attr('y1', _ => y(this.toKey(analytics))! + y.bandwidth() / 2)
+        .attr('y2', _ => y(this.toKey(analytics))! + y.bandwidth() / 2)
         .attr('stroke', d => this.getColor(d.phenophase))
         .attr('stroke-width', 1)
         .style('opacity', 0.7)
@@ -187,7 +197,7 @@ export class YearlyGraphComponent implements OnInit, OnDestroy {
           d => xScale(dateToDOY(analytics.year, d.quantile_75)) - xScale(dateToDOY(analytics.year, d.quantile_25))
         )
         .attr('x', d => xScale(dateToDOY(analytics.year, d.quantile_25)))
-        .attr('y', _ => y(this.toKey(analytics)))
+        .attr('y', _ => y(this.toKey(analytics))!)
         .attr('fill', d => this.getColor(d.phenophase))
         .style('opacity', 0.7)
         .attr('stroke', '#262626')
@@ -247,7 +257,7 @@ export class YearlyGraphComponent implements OnInit, OnDestroy {
   }
 
   getColor(phenophase: string): string {
-    return this.masterdataService.getColor(phenophase);
+    return this.masterdataService.getColor(phenophase) ?? '';
   }
 
   private drawVerticalLines(
@@ -257,14 +267,14 @@ export class YearlyGraphComponent implements OnInit, OnDestroy {
     analytics: Analytics,
     x1: (d: AnalyticsValue) => number,
     x2: (d: AnalyticsValue) => number,
-    color: (d: AnalyticsValue) => string
+    color: (d: AnalyticsValue) => string | null
   ) {
     g.selectAll(selection)
       .data(analytics.values)
       .enter()
       .append('line')
-      .attr('y1', _ => y(this.toKey(analytics)))
-      .attr('y2', _ => y(this.toKey(analytics)) + y.bandwidth())
+      .attr('y1', _ => y(this.toKey(analytics))!)
+      .attr('y2', _ => y(this.toKey(analytics))! + y.bandwidth())
       .attr('x1', d => x1(d))
       .attr('x2', d => x2(d))
       .attr('stroke', d => color(d))

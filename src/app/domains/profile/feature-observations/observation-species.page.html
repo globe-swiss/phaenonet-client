@@ -1,17 +1,17 @@
 @if ((data$ | async) !== null) {
   <div class="observation-species" data-test-id="individualList">
     <div class="observation-species-component">
-      <a [routerLink]="['/profile', (data$ | async).id]" class="observation-species-component__title">
+      <a [routerLink]="['/profile', (data$ | async)!.id]" class="observation-species-component__title">
         <div class="observation-species-component__title_container">
           <mat-icon svgIcon="arrow-left"></mat-icon>
           <h2>{{ 'Zurück' | translate }}</h2>
         </div>
       </a>
       <div class="observation-species-component__species-year">
-        <h2 class="observation-species-component__species">{{ (data$ | async).speciesText }}</h2>
+        <h2 class="observation-species-component__species">{{ (data$ | async)!.speciesText }}</h2>
         <div class="observation-species-component__year">
-          <mat-select [value]="(data$ | async).year" (selectionChange)="selectYear($event)" data-test-id="selectYear">
-            @for (year of (data$ | async).avaiableYears; track year) {
+          <mat-select [value]="(data$ | async)!.year" (selectionChange)="selectYear($event)" data-test-id="selectYear">
+            @for (year of (data$ | async)!.avaiableYears; track year) {
               <mat-option [value]="year" [attr.data-testid]="year">{{ year }}</mat-option>
             }
           </mat-select>
@@ -19,12 +19,12 @@
       </div>
       @for (item of latestIndividualObservations$ | async; track item) {
         <div class="observation-species-component__content">
-          <app-observation-item [item]="item" [year]="(data$ | async)?.year"> </app-observation-item>
+          <app-observation-item [item]="item" [year]="(data$ | async)!.year"> </app-observation-item>
         </div>
       }
-      @if (!((latestIndividualObservations$ | async)?.length > 0)) {
+      @if (((latestIndividualObservations$ | async)?.length ?? 0) <= 0) {
         <div class="observation-species-component__no-entries">
-          {{ 'Keine Beobachtungen in' | translate }} {{ (data$ | async).year }}
+          {{ 'Keine Beobachtungen in' | translate }} {{ (data$ | async)!.year }}
         </div>
       }
     </div>

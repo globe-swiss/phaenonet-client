@@ -3,12 +3,12 @@
     class="individual-edit-header__map"
     [width]="null"
     height="100%"
-    [center]="geopos$ | async"
+    [center]="(geopos$ | async)!"
     [options]="mapOptions"
   >
     <map-marker
       #marker
-      [position]="geopos$ | async"
+      [position]="(geopos$ | async)!"
       [options]="markerOptions"
       (mapDragend)="updateGeopos($event)"
     ></map-marker>

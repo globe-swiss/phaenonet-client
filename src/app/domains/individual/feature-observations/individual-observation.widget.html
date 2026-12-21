@@ -1,7 +1,7 @@
 <div class="individual-observation-view__title">
   <h2>{{ 'Phänophasen' | translate }}</h2>
   <div class="individual-observation-view__year">
-    <mat-select [value]="individualService.composedId(individual$ | async)" (selectionChange)="selectYear($event)">
+    <mat-select [value]="individualService.composedId((individual$ | async)!)" (selectionChange)="selectYear($event)">
       @for (year of years$ | async; track year) {
         <mat-option [value]="year.composedId" [attr.data-testid]="year.composedId">{{ year.year }}</mat-option>
       }

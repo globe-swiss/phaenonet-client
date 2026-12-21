@@ -1,4 +1,13 @@
-import { Component, ElementRef, OnDestroy, OnInit, signal, viewChild, inject } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  signal,
+  viewChild,
+  inject,
+  ChangeDetectionStrategy
+} from '@angular/core';
 import { ObsDoy, ObsWoy, Statistics } from '@app/domains/statistics/feature-weekly-graph/statistics-weekly.model';
 import { TranslateService } from '@ngx-translate/core';
 import { max } from 'd3-array';
@@ -14,6 +23,7 @@ import { StatisticsService } from './statistics.service';
 @Component({
   selector: 'app-weekly-graph',
   templateUrl: './weekly-graph.widget.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true
 })
 export class WeeklyGraphComponent implements OnInit, OnDestroy {
@@ -67,7 +77,7 @@ export class WeeklyGraphComponent implements OnInit, OnDestroy {
 
     svg.selectAll('*').remove();
 
-    const boundingBox = svg.node()?.getBoundingClientRect();
+    const boundingBox = svg.node()?.getBoundingClientRect() ?? { width: 0, height: 0 };
     // Set dimensions and margins for the chart
 
     const legendSize = 100;
@@ -86,7 +96,7 @@ export class WeeklyGraphComponent implements OnInit, OnDestroy {
     const yScale = scaleLinear().range([height - margin.bottom, 0 + margin.top]);
 
     // set y-axis domain dynamically or to 5 if no data is available
-    const dom = max([...this.obsWoy5Years, ...this.obsWoy30Years, ...this.obsWoyCurrentYear], d => d.count);
+    const dom = max([...this.obsWoy5Years, ...this.obsWoy30Years, ...this.obsWoyCurrentYear], d => d.count) ?? 0;
     if (dom === 0) {
       yScale.domain([0, 5]);
     } else {

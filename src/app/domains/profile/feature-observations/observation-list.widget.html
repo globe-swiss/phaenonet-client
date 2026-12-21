@@ -12,13 +12,13 @@
   @if (userId) {
     <div class="observation-list__content">
       <div class="observation-list__year">
-        <mat-select [value]="selectedYear | async" (selectionChange)="selectYear($event)" data-test-id="selectYear">
+        <mat-select [value]="(selectedYear | async)!" (selectionChange)="selectYear($event)" data-test-id="selectYear">
           @for (year of avaiableYears() | async; track year) {
             <mat-option [value]="year" [attr.data-testid]="year">{{ year }}</mat-option>
           }
         </mat-select>
       </div>
-      @if ((latestIndividualObservationsMap$ | async)?.length > 0) {
+      @if (((latestIndividualObservationsMap$ | async)?.length ?? 0) > 0) {
         <div>
           @for (item of latestIndividualObservationsMap$ | async; track item) {
             <div>
@@ -30,14 +30,15 @@
                         [items]="item[1]"
                         [species]="item[0]"
                         [userId]="userId"
-                        [year]="selectedYear | async"
+                        [year]="(selectedYear | async)!"
                       >
                       </app-observation-species-item>
                     </div>
                   }
                   @if (!(item[1].length > 1)) {
                     <div>
-                      <app-observation-item [item]="item[1][0]" [year]="selectedYear | async"> </app-observation-item>
+                      <app-observation-item [item]="item[1][0]" [year]="(selectedYear | async)!">
+                      </app-observation-item>
                     </div>
                   }
                 </div>

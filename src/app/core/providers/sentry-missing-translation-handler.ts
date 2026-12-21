@@ -32,6 +32,6 @@ export class SentryMissingTranslationHandler implements MissingTranslationHandle
 
   checkTranslationError(params: MissingTranslationHandlerParams) {
     const currentLang = params.translateService.getCurrentLang();
-    return !params.translateService.getLangs().includes(currentLang);
+    return !params.translateService.getLangs().includes(currentLang!);
   }
 }

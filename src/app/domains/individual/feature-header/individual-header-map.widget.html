@@ -4,14 +4,14 @@
     [class.individual-header__map--with-image]="imageUrl$ | async"
     [width]="null"
     height="100%"
-    [center]="center$ | async"
+    [center]="(center$ | async)!"
     [options]="mapOptions"
   >
-    <map-marker #marker [position]="center$ | async" [options]="markerOptions$ | async"></map-marker>
+    <map-marker #marker [position]="(center$ | async)!" [options]="(markerOptions$ | async)!"></map-marker>
   </google-map>
   @if (imageUrl$ | async; as url) {
     <div class="individual-header-map__image-container">
-      <img class="individual-header-map__image" [src]="url" />
+      <img class="individual-header-map__image" [src]="url" alt="Individual image" />
     </div>
   }
 </div>

@@ -1,6 +1,11 @@
 <div class="observation-species-item" [routerLink]="['/profile', userId, 'species', species, 'year', year]">
   <!-- <div class="observation-species-item__image-container"> -->
-  <img class="observation-species-item__image" data-test-id="observation-species-item__image" [src]="getIconPath()" />
+  <img
+    class="observation-species-item__image"
+    data-test-id="observation-species-item__image"
+    [src]="getIconPath()"
+    alt="Species icon"
+  />
   <!-- </div> -->
   <div class="observation-species-item__description">
     <div class="observation-species-item__name">

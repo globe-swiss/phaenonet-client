@@ -3,13 +3,13 @@
     <div class="individual-info__label" data-test-id="individual_species">
       {{ (species$ | async)?.de | translate }}
     </div>
-    <div class="individual-info__name" data-test-id="individual_name">{{ (individual$ | async).name }}</div>
+    <div class="individual-info__name" data-test-id="individual_name">{{ (individual$ | async)!.name }}</div>
   </div>
-  @if ((individual$ | async).last_observation_date) {
+  @if ((individual$ | async)?.last_observation_date) {
     <div class="individual-info__label">
       <span translate>Letzte Beobachtung</span>
       <span>, </span>
-      <span>{{ (individual$ | async).last_observation_date | shortdate }}</span>
+      <span>{{ (individual$ | async)?.last_observation_date! | shortdate }}</span>
     </div>
   }
   @if (lastPhenophase$ | async) {
@@ -22,7 +22,7 @@
     <span class="individual-info__label">{{ 'Von' | translate }} </span>
     <a
       class="individual-info__creator-name"
-      [routerLink]="['/profile', (individual$ | async).user]"
+      [routerLink]="['/profile', (individual$ | async)!.user]"
       data-test-id="individual_creator"
       >{{ individualCreatorNickname$ | async }}
     </a>

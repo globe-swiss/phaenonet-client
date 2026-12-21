@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { AfterViewInit, Component, OnDestroy, OnInit, viewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, viewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { GoogleMap, MapInfoWindow, MapMarker } from '@angular/google-maps';
 import { MatButton, MatFabButton } from '@angular/material/button';
@@ -36,6 +36,7 @@ type InfoWindowData = IndividualInfoWindowData | StationInfoWindowData;
 @Component({
   templateUrl: './map.page.html',
   styleUrls: ['./map.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     GoogleMap,
     MapMarker,
@@ -71,8 +72,8 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   private defaultBasemapIndex = MapType.TERRAIN;
 
   // saved parameters
-  private basemapIndex: number;
-  private mapParams: { center: { lat: number; lng: number }; zoom: number };
+  private basemapIndex!: number;
+  private mapParams!: { center: { lat: number; lng: number }; zoom: number };
   // Initial Map values
   readonly staticOptions: google.maps.MapOptions = {
     mapTypeId: basemaps[MapType.TERRAIN].mapTypeID,
@@ -84,18 +85,18 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   };
 
   // map marker and info window observables
-  mapMarkers$: Observable<IndividualWithMarkerOpt[]>;
-  infoWindowData$: Observable<IndividualInfoWindowData | StationInfoWindowData>;
-  private markerClicked: MapMarker; // last marker clicked
+  mapMarkers$!: Observable<IndividualWithMarkerOpt[]>;
+  infoWindowData$!: Observable<IndividualInfoWindowData | StationInfoWindowData | null>;
+  private markerClicked!: MapMarker; // last marker clicked
 
   // filter from and value lists
-  filter: FormGroup<{
-    year: FormControl<number>;
-    datasource: FormControl<AllType | SourceType>;
-    species: FormControl<string>;
+  filter!: FormGroup<{
+    year: FormControl<number | null>;
+    datasource: FormControl<AllType | SourceType | null>;
+    species: FormControl<string | null>;
   }>;
-  yearFilterValues$: Observable<number[]>;
-  speciesFilterValues$: Observable<TranslatableFilterType[]>;
+  yearFilterValues$!: Observable<number[]>;
+  speciesFilterValues$!: Observable<TranslatableFilterType[]>;
   readonly datasourceFilterValues = [allValue, ...sourceValues];
 
   // type guards to enable strict type checking in HTML on infoWindowData$
@@ -121,7 +122,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     this.yearFilterValues$ = this.masterdataService.availableYears$;
     this.speciesFilterValues$ = this.filter.controls.datasource.valueChanges.pipe(
       startWith(''),
-      switchMap(() => this.getSelectableSpecies(this.filter.controls.datasource.value)),
+      switchMap(() => this.getSelectableSpecies(this.filter.controls.datasource.value!)),
       map(species => this.masterdataService.sortTranslatedMasterData(species)),
       map(species => [allTranslatableFilterValue, ...species])
     );
@@ -131,30 +132,28 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       this.filter.controls.year.valueChanges.pipe(
         // start with an value to trigger loading of data
         startWith(this.filter.controls.year.value),
-        switchMap(year => this.mapService.getMapIndividuals(year))
+        switchMap(year => this.mapService.getMapIndividuals(year!))
       ),
       this.filter.controls.datasource.valueChanges.pipe(startWith(this.filter.controls.datasource.value)),
       this.filter.controls.species.valueChanges.pipe(startWith(this.filter.controls.species.value))
     ]).pipe(
       map(([individuals, datasourceFilterValue, speciesFilterValue]) =>
-        this.filterMapIndividuals(individuals, datasourceFilterValue, speciesFilterValue)
+        this.filterMapIndividuals(individuals, datasourceFilterValue!, speciesFilterValue!)
       ),
       map(individuals => this.mapService.getMapMarkers(individuals))
     );
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     window.addEventListener('beforeunload', this.saveState.bind(this));
   }
 
   ngAfterViewInit(): void {
     this.basemapIndex = this.localService.localStorageGetObjectCompressed('basemapIndex') ?? this.defaultBasemapIndex;
     this.mapParams = this.localService.sessionStorageGetObjectCompressed('mapParams') ?? this.defaultMapParams;
-    this.googleMap().googleMap.setOptions({ center: this.mapParams.center, zoom: this.mapParams.zoom });
+    this.googleMap().googleMap!.setOptions({ center: this.mapParams.center, zoom: this.mapParams.zoom });
     this.setBasemap(this.basemapIndex);
   }
 
   ngOnDestroy(): void {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     window.removeEventListener('beforeunload', this.saveState.bind(this));
     this.subscriptions.unsubscribe();
     this.saveState();
@@ -232,7 +231,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private setBasemap(index: number) {
-    this.googleMap().googleMap.setOptions({ mapTypeId: basemaps[index].mapTypeID });
-    this.googleMap().googleMap.setOptions({ styles: basemaps[index].styles });
+    this.googleMap().googleMap!.setOptions({ mapTypeId: basemaps[index].mapTypeID });
+    this.googleMap().googleMap!.setOptions({ styles: basemaps[index].styles });
   }
 }

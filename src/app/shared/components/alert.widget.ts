@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, viewChild, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, viewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AlertService } from '@core/services/alert.service';
 import { Subscription } from 'rxjs';
@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-alert',
   templateUrl: 'alert.widget.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: []
 })
 export class AppSnackBarComponent implements OnInit, OnDestroy {
@@ -14,8 +15,8 @@ export class AppSnackBarComponent implements OnInit, OnDestroy {
 
   readonly alertSnackBar = viewChild.required<TemplateRef<unknown>>('alertSnackBar');
 
-  title: string;
-  message: string[];
+  title!: string;
+  message!: string[];
 
   subscriptions = new Subscription();
 

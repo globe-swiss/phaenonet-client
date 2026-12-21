@@ -1,48 +1,30 @@
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
-import { FlatCompat } from '@eslint/eslintrc';
+import tseslint from 'typescript-eslint';
+import angular from 'angular-eslint';
 import sheriff from '@softarc/eslint-plugin-sheriff';
+import eslintConfigPrettier from 'eslint-config-prettier';
+import eslintPluginPrettier from 'eslint-plugin-prettier';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-  allConfig: js.configs.all
-});
-
-export default [
+export default tseslint.config(
   {
     ignores: ['dist/**/*', 'src/assets/**/*']
   },
-  ...compat
-    .extends(
-      'eslint:recommended',
-      'plugin:@angular-eslint/recommended',
-      'plugin:@angular-eslint/template/process-inline-templates',
-      'plugin:@typescript-eslint/recommended',
-      'plugin:@typescript-eslint/recommended-requiring-type-checking',
-      'plugin:prettier/recommended'
-    )
-    .map(config => ({
-      ...config,
-      files: ['src/**/*.ts']
-    })),
   {
     files: ['src/**/*.ts'],
-
+    extends: [
+      js.configs.recommended,
+      ...angular.configs.tsRecommended,
+      ...tseslint.configs.recommended,
+      ...tseslint.configs.recommendedTypeChecked
+    ],
     languageOptions: {
-      ecmaVersion: 5,
-      sourceType: 'module',
-
       parserOptions: {
-        createDefaultProgram: true,
         project: ['tsconfig.json']
       }
     },
-
+    processor: angular.processInlineTemplates,
     rules: {
+      // Keep existing app-specific selectors
       '@angular-eslint/component-selector': [
         'error',
         {
@@ -51,7 +33,6 @@ export default [
           type: 'element'
         }
       ],
-
       '@angular-eslint/directive-selector': [
         'error',
         {
@@ -60,24 +41,31 @@ export default [
           type: 'attribute'
         }
       ],
-
+      // Pre-existing config overrides
       '@typescript-eslint/consistent-type-definitions': 'error',
       '@typescript-eslint/dot-notation': 'off',
-
       '@typescript-eslint/explicit-member-accessibility': [
         'off',
         {
           accessibility: 'explicit'
         }
       ],
-
       '@typescript-eslint/no-unused-vars': [
         'error',
         {
           argsIgnorePattern: '^_'
         }
       ],
-
+      // New rules from angular-eslint v22 recommended set — disable those
+      // that would require widespread component changes
+      '@angular-eslint/prefer-on-push-component-change-detection': 'off'
+      // The template accessibility checks below are better handled in
+      // the HTML-specific config
+    }
+  },
+  {
+    files: ['src/**/*.ts'],
+    rules: {
       'brace-style': ['error', '1tbs'],
       'id-blacklist': 'off',
       'id-match': 'off',
@@ -88,8 +76,22 @@ export default [
   {
     ...sheriff.configs.all
   },
-  ...compat.extends('plugin:@angular-eslint/template/recommended', 'plugin:prettier/recommended').map(config => ({
-    ...config,
-    files: ['src/**/*.html']
-  }))
-];
+  {
+    files: ['src/**/*.html'],
+    extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
+    rules: {
+      // autofocus is used intentionally in login/register forms
+      '@angular-eslint/template/no-autofocus': 'off'
+    }
+  },
+  // Prettier must be last to override other rules
+  eslintConfigPrettier,
+  {
+    plugins: {
+      prettier: eslintPluginPrettier
+    },
+    rules: {
+      'prettier/prettier': 'error'
+    }
+  }
+);

@@ -1,4 +1,4 @@
-export class PublicUser {
+export interface PublicUser {
   nickname: string;
   roles?: string[];
 }

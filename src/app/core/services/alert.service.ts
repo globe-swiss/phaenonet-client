@@ -8,14 +8,14 @@ export enum Level {
   ERROR
 }
 
-export class AlertMessage {
+export interface AlertMessage {
   level: Level;
   title: string;
   message: string;
   duration: number;
 }
 
-export class UntranslatedAlertMessage {
+export interface UntranslatedAlertMessage {
   title: string;
   message: string;
   level: Level;

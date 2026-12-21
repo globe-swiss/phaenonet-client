@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -19,6 +19,7 @@ import { SensorsBoxComponent } from './sensors-box.component';
   selector: 'app-individual-info',
   templateUrl: './individual-info.widget.html',
   styleUrls: ['./individual-info.widget.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslatePipe,
     RouterLink,
@@ -34,36 +35,36 @@ export class IndividualDescriptionHeaderComponent implements OnInit {
   private masterdataService = inject(MasterdataService);
   private publicUserService = inject(PublicUserService);
 
-  @Input() individual$: Observable<Individual>; // injected ReplaySubject
+  @Input() individual$!: Observable<Individual>; // injected ReplaySubject
 
-  species$: Observable<Species>;
+  species$!: Observable<Species>;
 
-  individualCreatorNickname$: Observable<string>;
-  lastMeasurement$: Observable<string>;
+  individualCreatorNickname$!: Observable<string>;
+  lastMeasurement$!: Observable<string>;
 
-  lastPhenophase$: Observable<Phenophase>;
-  lastPhenophaseColor$: Observable<string>;
+  lastPhenophase$!: Observable<Phenophase>;
+  lastPhenophaseColor$!: Observable<string>;
 
-  isRanger$: Observable<boolean>;
+  isRanger$!: Observable<boolean>;
 
   ngOnInit(): void {
     const publicUser$ = this.individual$.pipe(
       switchMap(i => this.publicUserService.get('IndividualDescriptionHeaderComponent.publicUser$', i.user))
     );
-    this.species$ = this.individual$.pipe(switchMap(i => this.masterdataService.getSpeciesValue(i.species)));
+    this.species$ = this.individual$.pipe(switchMap(i => this.masterdataService.getSpeciesValue(i.species!)));
 
     this.individualCreatorNickname$ = publicUser$.pipe(map(u => u.nickname));
-    this.lastMeasurement$ = this.individual$.pipe(map(i => IndividualService.formatLastMeasurementDateTime(i.sensor)));
+    this.lastMeasurement$ = this.individual$.pipe(map(i => IndividualService.formatLastMeasurementDateTime(i.sensor!)));
 
-    const species$ = this.individual$.pipe(switchMap(i => this.masterdataService.getSpeciesValue(i.species)));
+    const species$ = this.individual$.pipe(switchMap(i => this.masterdataService.getSpeciesValue(i.species!)));
     this.lastPhenophase$ = combineLatest([this.individual$, species$]).pipe(
-      switchMap(([i, s]) => this.masterdataService.getPhenophaseValue(s.id, i.last_phenophase))
+      switchMap(([i, s]) => this.masterdataService.getPhenophaseValue(s.id, i.last_phenophase!))
     ); // undefined if non-existent
     // filter: lastPhenophase will be undefined when navigating to an individual without observation in the dropdown selection
     this.lastPhenophaseColor$ = this.lastPhenophase$.pipe(
       filter(p => p !== undefined),
       map(p => this.masterdataService.getColor(p.id))
-    );
+    ) as Observable<string>;
 
     this.isRanger$ = this.publicUserService.isRanger(publicUser$);
   }

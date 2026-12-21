@@ -34,10 +34,10 @@ export interface IndividualWithMarkerOpt {
 export class MapService extends BaseResourceService<MapData> {
   private masterdataService = inject(MasterdataService);
 
-  public mapFilterState: FormGroup<{
-    year: FormControl<number>;
-    datasource: FormControl<AllType | SourceType>;
-    species: FormControl<string>;
+  public mapFilterState!: FormGroup<{
+    year: FormControl<number | null>;
+    datasource: FormControl<AllType | SourceType | null>;
+    species: FormControl<string | null>;
   }>;
 
   constructor() {

@@ -3,7 +3,7 @@ import { Individual } from './individual.model';
 import { Species, Phenophase } from './masterdata.model';
 import { IdLike } from '@core/core.model';
 
-export class IndividualPhenophase {
+export interface IndividualPhenophase {
   individual: Individual & IdLike;
   species: Species;
   lastPhenophase: Phenophase;

@@ -2,6 +2,7 @@
   "compileOnSave": false,
   "compilerOptions": {
     "baseUrl": "./",
+    "ignoreDeprecations": "6.0",
     "importHelpers": true,
     "outDir": "./dist/out-tsc",
     "sourceMap": true,

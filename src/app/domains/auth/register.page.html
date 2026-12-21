@@ -28,17 +28,17 @@
               autofocus
               autocomplete="nickname"
             />
-            @if (registerForm.get('nickname').hasError('existingNickname')) {
+            @if (registerForm.get('nickname')?.hasError('existingNickname')) {
               <mat-error>
                 {{ 'Dieser Nickname ist bereits vergeben.' | translate }}
               </mat-error>
             }
-            @if (registerForm.get('nickname').hasError('minlength')) {
+            @if (registerForm.get('nickname')?.hasError('minlength')) {
               <mat-error>
                 {{ 'Der Nickname muss mindestens 3 Zeichen lang sein.' | translate }}
               </mat-error>
             }
-            @if (registerForm.get('nickname').hasError('invalidCharacters')) {
+            @if (registerForm.get('nickname')?.hasError('invalidCharacters')) {
               <mat-error>
                 {{ 'Der Nickname enthält ungültige Zeichen.' | translate }}
               </mat-error>
@@ -78,7 +78,7 @@
               email
               autocomplete="username"
             />
-            @if (registerForm.get('email').hasError) {
+            @if (registerForm.get('email')?.hasError('email')) {
               <mat-error>
                 {{ 'auth/invalid-email.message' | translate }}
               </mat-error>

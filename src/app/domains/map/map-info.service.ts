@@ -63,8 +63,8 @@ export class MapInfoService {
   private getIndividualInfo(individual: Individual & IdLike): Observable<IndividualInfoWindowData> {
     if (individual.type === 'individual') {
       return combineLatest([
-        this.masterdataService.getSpeciesValue(individual.species),
-        this.masterdataService.getPhenophaseValue(individual.species, individual.last_phenophase)
+        this.masterdataService.getSpeciesValue(individual.species!),
+        this.masterdataService.getPhenophaseValue(individual.species!, individual.last_phenophase!)
       ]).pipe(map(([species, phenophase]) => this.getIndividualInfoInt(individual, species, phenophase)));
     } else {
       throw new Error(`Unexpected individual type: Expected 'individual', got '${individual.type}'`);
@@ -80,7 +80,7 @@ export class MapInfoService {
       type: individual.type,
       individual_name: individual.name,
       last_observation_date: individual.last_observation_date,
-      hasLiveData: individual?.deveui?.length > 0 ? true : false,
+      hasLiveData: (individual?.deveui?.length ?? 0) > 0 ? true : false,
       sensor: individual?.sensor,
       species_name: species.de,
       phenophase_name: phenophase?.de,

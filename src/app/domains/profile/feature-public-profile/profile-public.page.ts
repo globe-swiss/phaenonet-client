@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -17,6 +17,7 @@ import { map } from 'rxjs/operators';
   selector: 'app-profile-public',
   templateUrl: './profile-public.page.html',
   styleUrls: ['./profile-public.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatIconButton,
     MatTooltip,
@@ -32,12 +33,12 @@ export class ProfilePublicComponent implements OnInit {
   protected alertService = inject(AlertService);
   private publicUserService = inject(PublicUserService);
 
-  @Input() userId: string;
-  @Input() user$: ReplaySubject<PublicUser>;
+  @Input() userId!: string;
+  @Input() user$!: ReplaySubject<PublicUser>;
 
-  isLoggedIn: boolean;
-  nickname$: Observable<string>;
-  isRanger$: Observable<boolean>;
+  isLoggedIn!: boolean;
+  nickname$!: Observable<string>;
+  isRanger$!: Observable<boolean>;
 
   ngOnInit(): void {
     this.isLoggedIn = this.authService.authenticated();

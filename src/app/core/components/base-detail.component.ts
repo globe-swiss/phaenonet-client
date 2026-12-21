@@ -12,7 +12,7 @@ export abstract class BaseDetailComponent<T> implements OnInit, OnDestroy {
 
   private baseSubscriptions = new Subscription();
   detailSubject$: ReplaySubject<T> = new ReplaySubject<T>(1);
-  detailId: string;
+  detailId!: string;
 
   ngOnInit(): void {
     this.baseSubscriptions.add(

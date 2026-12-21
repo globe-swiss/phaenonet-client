@@ -1,4 +1,13 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, viewChild, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  viewChild,
+  inject,
+  ChangeDetectionStrategy
+} from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatCard, MatCardContent, MatCardHeader, MatCardSubtitle, MatCardTitle } from '@angular/material/card';
@@ -21,6 +30,7 @@ import { Subscription } from 'rxjs';
   selector: 'app-register',
   templateUrl: './register.page.html',
   styleUrls: ['./register.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatCard,
     MatCardHeader,
@@ -49,18 +59,18 @@ export class RegisterComponent implements OnInit, OnDestroy, AfterViewInit {
   private languageService = inject(LanguageService);
 
   readonly nicknameField = viewChild.required<ElementRef>('nickname');
-  registerForm: FormGroup<{
-    nickname: FormControl<string>;
-    firstname: FormControl<string>;
-    lastname: FormControl<string>;
-    email: FormControl<string>;
-    password: FormControl<string>;
-    passwordConfirm: FormControl<string>;
-    locale: FormControl<string>;
+  registerForm!: FormGroup<{
+    nickname: FormControl<string | null>;
+    firstname: FormControl<string | null>;
+    lastname: FormControl<string | null>;
+    email: FormControl<string | null>;
+    password: FormControl<string | null>;
+    passwordConfirm: FormControl<string | null>;
+    locale: FormControl<string | null>;
   }>;
 
-  private subscription: Subscription;
-  private realRegisterRequest: boolean;
+  private subscription!: Subscription;
+  private realRegisterRequest!: boolean;
 
   ngOnInit(): void {
     this.titleService.setLocation('Registrierung');
@@ -112,12 +122,12 @@ export class RegisterComponent implements OnInit, OnDestroy, AfterViewInit {
   register(): void {
     this.realRegisterRequest = true;
     void this.authService.register(
-      this.registerForm.value.email,
-      this.registerForm.value.password,
-      this.registerForm.value.nickname,
-      this.registerForm.value.firstname,
-      this.registerForm.value.lastname,
-      this.registerForm.value.locale
+      this.registerForm.controls.email.value ?? '',
+      this.registerForm.controls.password.value!,
+      this.registerForm.controls.nickname.value!,
+      this.registerForm.controls.firstname.value!,
+      this.registerForm.controls.lastname.value!,
+      this.registerForm.controls.locale.value!
     );
   }
 

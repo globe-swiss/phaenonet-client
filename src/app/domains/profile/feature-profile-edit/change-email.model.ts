@@ -1,4 +1,4 @@
-export class ChangeEmailData {
+export interface ChangeEmailData {
   email: string;
   password: string;
 }

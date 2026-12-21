@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatOption } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
@@ -14,16 +14,17 @@ import { combineLatest, Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { ObservationItemComponent } from '../shared/observation-item.component';
 
-class Data {
+interface Data {
   year: number;
-  species: string;
+  species: string | null;
   speciesText: string;
-  id: string;
+  id: string | null;
   avaiableYears: number[];
 }
 @Component({
   templateUrl: './observation-species.page.html',
   styleUrls: ['./observation-species.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterLink, MatIcon, MatSelect, MatOption, ObservationItemComponent, AsyncPipe, TranslatePipe]
 })
 export class ProfileSpeciesComponent implements OnInit {
@@ -35,8 +36,8 @@ export class ProfileSpeciesComponent implements OnInit {
   protected router = inject(Router);
   private translateService = inject(TranslateService);
 
-  latestIndividualObservations$: Observable<IndividualPhenophase[]>;
-  data$: Observable<Data>;
+  latestIndividualObservations$!: Observable<IndividualPhenophase[]>;
+  data$!: Observable<Data>;
 
   ngOnInit(): void {
     this.data$ = combineLatest([
@@ -46,10 +47,10 @@ export class ProfileSpeciesComponent implements OnInit {
     ]).pipe(
       map(([params, phenoYear, avaiableYears]) => {
         const species = params.get('species');
-        const speciesText = this.translateService.instant(species) as string;
+        const speciesText = this.translateService.instant(species ?? '') as string;
 
         const yearS = params.get('year');
-        const yearP = parseInt(yearS, 10);
+        const yearP = parseInt(yearS!, 10);
         const year = avaiableYears.includes(yearP) ? yearP : phenoYear;
 
         const id = params.get('id');
@@ -63,7 +64,7 @@ export class ProfileSpeciesComponent implements OnInit {
     this.latestIndividualObservations$ = this.data$.pipe(
       switchMap(({ year, id, species }) => {
         return this.individualService
-          .getIndividualPhenohases(this.individualService.listByUserAndSpecies(id, year, species.toUpperCase()))
+          .getIndividualPhenohases(this.individualService.listByUserAndSpecies(id!, year, species!.toUpperCase()))
           .pipe(map(individuals => individuals.sort((l, r) => l.individual.name.localeCompare(r.individual.name))));
       })
     );

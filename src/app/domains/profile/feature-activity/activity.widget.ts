@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -11,15 +11,16 @@ import { ActivityService } from './activity.service';
   selector: 'app-activity',
   templateUrl: './activity.widget.html',
   styleUrls: ['./activity.widget.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ActivityItemComponent, MatButton, AsyncPipe]
 })
 export class ActivityComponent implements OnInit {
   private activityService = inject(ActivityService);
 
-  @Input() userId: string;
+  @Input() userId!: string;
 
   private limitActivities$ = new BehaviorSubject<number>(8);
-  activities$: Observable<Activity[]>;
+  activities$!: Observable<Activity[]>;
 
   ngOnInit() {
     this.activities$ = this.limitActivities$.pipe(

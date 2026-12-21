@@ -22,11 +22,11 @@ export class InviteService extends BaseResourceService<Invite> {
   addInvite(email: string) {
     email = email.trim().toLowerCase();
     const invite = {
-      user: this.authService.getUserId(),
+      user: this.authService.getUserId() as string,
       email: email,
       locale: this.languageService.determineCurrentLang()
     };
-    this.upsert('InviteService.addInvite', invite, this.authService.getUserId() + '_' + email);
+    this.upsert('InviteService.addInvite', invite, this.authService.getUserId()! + '_' + email);
   }
 
   getInvites(): Observable<(Invite & IdLike)[]> {

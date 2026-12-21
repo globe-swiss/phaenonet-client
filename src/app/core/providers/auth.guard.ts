@@ -19,9 +19,10 @@ export class AuthGuard {
   checkLogin(url: string): boolean {
     if (this.authService.authenticated()) {
       return true;
-    } else {
-      this.authService.setRedirect(url);
-      void this.router.navigate([LOGIN_URL]);
     }
+
+    this.authService.setRedirect(url);
+    void this.router.navigate([LOGIN_URL]);
+    return false;
   }
 }

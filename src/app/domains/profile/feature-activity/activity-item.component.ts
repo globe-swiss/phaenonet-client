@@ -1,4 +1,4 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MasterdataService } from '@shared/services/masterdata.service';
@@ -9,12 +9,13 @@ import { Activity } from './activity.model';
   selector: 'app-activity-item',
   templateUrl: './activity-item.component.html',
   styleUrls: ['./activity-item.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterLink, TranslatePipe]
 })
 export class ActivityItemComponent {
   private masterdataService = inject(MasterdataService);
 
-  @Input() activity: Activity;
+  @Input() activity!: Activity;
   formatShortDateTime = formatShortDateTime;
 
   getIcon(): string {

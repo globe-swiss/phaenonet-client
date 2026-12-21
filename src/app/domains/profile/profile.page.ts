@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { BaseDetailComponent } from '@core/components/base-detail.component';
 import { AuthService } from '@core/services/auth.service';
@@ -17,6 +17,7 @@ import { ProfilePublicComponent } from './feature-public-profile/profile-public.
 @Component({
   templateUrl: './profile.page.html',
   styleUrls: ['./profile.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ProfileDetailsComponent,
     ProfilePublicComponent,
@@ -43,7 +44,7 @@ export class ProfileComponent extends BaseDetailComponent<PublicUser> implements
         // wait till user is loaded before geting uid (reload own profile page)
         this.authService.firebaseUser$.pipe(
           first(),
-          map(() => this.authService.uid())
+          map(() => this.authService.uid()!)
         )
       )
     );

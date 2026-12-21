@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatButton, MatFabButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { AlertService } from '@core/services/alert.service';
@@ -11,15 +11,16 @@ import { ButtonMode, SharedSubscriptionButtonComponent } from './shared-subscrip
   selector: 'app-user-subscription-button',
   templateUrl: './shared-subscription.widget.html',
   styleUrls: ['./shared-subscription.widget.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MatFabButton, MatIcon, MatButton, AsyncPipe]
 })
 export class UserSubscriptionButtonComponent extends SharedSubscriptionButtonComponent implements OnInit {
   private userService = inject(UserService);
   private alertService = inject(AlertService);
 
-  @Input() userId: string;
+  @Input() userId!: string;
   @Input() nomargin = false;
-  isFollowing$: Observable<boolean>;
+  isFollowing$!: Observable<boolean>;
 
   @Input()
   mode: ButtonMode = 'FAB';

@@ -128,7 +128,8 @@ export abstract class BaseResourceService<T> {
         }
         this.trackRead(caller);
       }),
-      filter(data => !!data || returnUndefined) // Skip undefined/null values
+      filter(data => !!data || returnUndefined), // Skip undefined/null values
+      filter((data): data is T => !!data || returnUndefined)
     );
   }
 
@@ -148,7 +149,8 @@ export abstract class BaseResourceService<T> {
         }
         this.trackRead(caller);
       }),
-      filter(data => !!data || returnUndefined) // Skip undefined/null values
+      filter(data => !!data || returnUndefined), // Skip undefined/null values
+      filter((data): data is T & IdLike => !!data || returnUndefined)
     );
   }
 
