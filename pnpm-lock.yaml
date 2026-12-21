@@ -6,7 +6,6 @@ settings:
 
 overrides:
   canvas: ^3.0.0
-  playwright@<1.55.1: '>=1.55.1'
   serialize-javascript@<=7.0.2: '>=7.0.3'
   axios@>=1.0.0 <1.15.2: '>=1.15.2'
   serialize-javascript@>=5.0.0 <7.0.5: '>=7.0.5'
@@ -293,7 +292,7 @@ importers:
         specifier: ^8.0.0
         version: 8.1.1(mocha@12.0.3)
       playwright:
-        specifier: '>=1.55.1'
+        specifier: 1.66.1
         version: 1.66.1
       uuid:
         specifier: '>=11.1.1'

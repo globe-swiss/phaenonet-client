@@ -17,7 +17,13 @@ exports.config = {
       video: true,
       timeout: 30000,
       getPageTimeout: 30000,
-      waitForTimeout: 30000
+      waitForTimeout: 30000,
+      chromiumArgs: [
+        '--disable-gpu',
+        '--disable-software-rasterizer',
+        '--force-device-scale-factor=1',
+        '--font-render-hinting=none'
+      ]
     },
     ResembleHelper: {
       require: 'codeceptjs-resemblehelper',

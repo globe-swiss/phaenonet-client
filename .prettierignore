@@ -8,3 +8,4 @@ src/local/init.json
 .angular/
 reports/
 src/assets/fonts/material-icons/
+*.sh

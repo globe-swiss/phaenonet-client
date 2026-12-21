@@ -90,7 +90,10 @@ module.exports = function () {
       // https://developers.google.com/maps/domains
       this.mockRoute('https://khm*.googleapis.com/**', route => route.abort());
       this.mockRoute('https://maps.googleapis.com/maps/**', route => route.abort());
+      // the last registered matching route wins; `?` is matched literally
       this.mockRoute('https://maps.googleapis.com/maps/api/js?*', route => route.continue());
+      // the altitude of an individual is needed to save it
+      this.mockRoute('https://maps.googleapis.com/maps/api/js/ElevationService**', route => route.continue());
     },
     async clickXY(x, y, comment = '') {
       await this.usePlaywrightTo(`click xy (${comment})`, async ({ page }) => {
