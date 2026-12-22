@@ -5,6 +5,8 @@
 
 // The browser inherits this, so text is rendered the same on every machine (ADR 0001)
 process.env.FONTCONFIG_FILE = require('path').join(__dirname, 'fonts.conf');
+// The graphs place dates in local time, so another timezone shifts them by a fraction of a pixel
+process.env.TZ = 'Europe/Zurich';
 
 /**@type {CodeceptJS.MainConfig}**/
 exports.config = {
