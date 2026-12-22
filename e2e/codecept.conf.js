@@ -3,6 +3,9 @@
 // // export HEADLESS=true && pnpm exec codeceptjs run
 // setHeadlessWhen(process.env.HEADLESS);
 
+// The browser inherits this, so text is rendered the same on every machine (ADR 0001)
+process.env.FONTCONFIG_FILE = require('path').join(__dirname, 'fonts.conf');
+
 /**@type {CodeceptJS.MainConfig}**/
 exports.config = {
   tests: './src/tests/*_test.js',
