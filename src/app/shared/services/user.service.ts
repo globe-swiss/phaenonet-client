@@ -24,12 +24,12 @@ export class UserService extends BaseResourceService<PhenonetUser> implements On
   private languageService = inject(LanguageService);
 
   private subscriptions = new Subscription();
-  public publicUser$: Observable<PublicUser>;
-  public publicUser: Signal<PublicUser>;
-  public user$: Observable<PhenonetUser>;
-  public user: Signal<PhenonetUser>;
+  public publicUser$: Observable<PublicUser | null>;
+  public publicUser: Signal<PublicUser | null | undefined>;
+  public user$: Observable<PhenonetUser | null>;
+  public user: Signal<PhenonetUser | null | undefined>;
   public roles$: Observable<string[]>;
-  public roles: Signal<string[]>;
+  public roles: Signal<string[] | undefined>;
 
   constructor() {
     super('users');
@@ -54,7 +54,7 @@ export class UserService extends BaseResourceService<PhenonetUser> implements On
     this.subscriptions.add(
       this.user$
         .pipe(
-          filter(user => !!user?.locale),
+          filter((user): user is PhenonetUser => !!user?.locale),
           distinctUntilKeyChanged('locale')
         )
         .subscribe(user => void this.languageService.changeLocale(user.locale))
@@ -66,7 +66,7 @@ export class UserService extends BaseResourceService<PhenonetUser> implements On
   }
 
   changeLanguage(caller: string, newLocale: string) {
-    this.upsert(caller, { locale: newLocale }, this.authService.getUserId());
+    this.upsert(caller, { locale: newLocale }, this.authService.getUserId()!);
   }
 
   followIndividual(target: string | Observable<Individual>): Observable<void> {
@@ -99,7 +99,7 @@ export class UserService extends BaseResourceService<PhenonetUser> implements On
 
   isFollowingUser(target: string | Observable<PublicUser & IdLike>): Observable<boolean> {
     return combineLatest([this.idObservable(target), this.user$]).pipe(
-      map(([id, user]) => (user.following_users ? user.following_users.includes(id) : false))
+      map(([id, user]) => (user!.following_users ? user!.following_users.includes(id) : false))
     );
   }
 
@@ -113,7 +113,7 @@ export class UserService extends BaseResourceService<PhenonetUser> implements On
 
   // TODO test upsert! (former update op)
   private followUnfollow(partial: Partial<unknown>): Observable<void> {
-    return this.upsert('UserService.followUnfollow', partial, this.authService.getUserId()).pipe(
+    return this.upsert('UserService.followUnfollow', partial, this.authService.getUserId()!).pipe(
       map(() => {
         return; // map to void
       })
@@ -126,17 +126,17 @@ export class UserService extends BaseResourceService<PhenonetUser> implements On
         ([user, , year]) =>
           user?.following_individuals !== undefined && user.following_individuals.length !== 0 && year !== undefined
       ),
-      switchMap(([user, limit, year]) => this.individualService.listByIds(user.following_individuals, year, limit))
+      switchMap(([user, limit, year]) => this.individualService.listByIds(user!.following_individuals!, year, limit))
     );
   }
 
   getFollowedUsers(limit$: Observable<number>): Observable<(PublicUser & IdLike)[]> {
     return combineLatest([this.user$, limit$]).pipe(
-      filter(([user]) => user.following_users !== undefined && user.following_users.length !== 0),
+      filter(([user]) => user!.following_users !== undefined && user!.following_users.length !== 0),
       switchMap(([user, limit]) =>
         combineLatest(
-          user.following_users
-            .slice(0, limit)
+          user!
+            .following_users!.slice(0, limit)
             .map(user_id => this.publicUserService.getWithId('UserService.getFollowedUsers', user_id))
         )
       )

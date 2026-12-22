@@ -46,7 +46,7 @@ export class IndividualService extends BaseResourceService<Individual> {
   upsert(caller: string, individual: Individual): Observable<Individual> {
     if (!individual.individual) {
       individual.individual = this.createId();
-      individual.user = this.authService.getUserId();
+      individual.user = this.authService.getUserId()!;
     }
 
     if (individual.year === undefined) {
@@ -121,12 +121,12 @@ export class IndividualService extends BaseResourceService<Individual> {
                 if (r_hasnt_last_obs) {
                   return r.year - l.year - 0.1;
                 } else {
-                  return r.last_observation_date.toMillis() - l.last_observation_date.toMillis();
+                  return r.last_observation_date!.toMillis() - l.last_observation_date!.toMillis();
                 }
               })
               .map(individual => {
                 return combineLatest([
-                  this.masterdataService.getSpeciesValue(individual.species),
+                  this.masterdataService.getSpeciesValue(individual.species!),
                   this.getPhenophaseNameIfDefined(individual)
                 ]).pipe(map(([species, phenophase]) => this.getIndividualPhenophase(individual, species, phenophase)));
               })
@@ -155,10 +155,10 @@ export class IndividualService extends BaseResourceService<Individual> {
   getPhenophaseNameIfDefined(individual: Individual): Observable<Phenophase> {
     // fixme: probably switch on individual.type
     try {
-      return this.masterdataService.getPhenophaseValue(individual.species, individual.last_phenophase);
+      return this.masterdataService.getPhenophaseValue(individual.species!, individual.last_phenophase!);
     } catch {
       // fixme: does this case actually happen?
-      return of(null as Phenophase);
+      return of(null as unknown as Phenophase);
     }
   }
 
@@ -182,7 +182,7 @@ export class IndividualService extends BaseResourceService<Individual> {
   getImageUrl(individual: Individual, thumbnail = false): Observable<string | null> {
     const path = this.getImagePath(individual, thumbnail);
 
-    return from(getDownloadURL(ref(this.afStorage, path)).catch(() => null)) as Observable<string | null>;
+    return from(getDownloadURL(ref(this.afStorage, path)).catch(() => null));
   }
 
   deleteImages(individual: Individual): void {

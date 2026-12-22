@@ -32,7 +32,7 @@ export class AuthService extends BaseResourceService<PhenonetUser> {
   private afAuth = inject(Auth);
   private localService = inject(LocalService);
 
-  browserIdHeaders: HttpHeaders;
+  browserIdHeaders!: HttpHeaders;
 
   /**
    * @deprecated use signals instead
@@ -43,7 +43,7 @@ export class AuthService extends BaseResourceService<PhenonetUser> {
   public uid: Signal<string | null>;
   public email: WritableSignal<string | null> = signal<string | null>(null);
 
-  redirectUrl: string;
+  redirectUrl!: string;
 
   constructor() {
     super('users');
@@ -59,7 +59,7 @@ export class AuthService extends BaseResourceService<PhenonetUser> {
       { initialValue: this.isCachedLoggedIn() }
     );
 
-    this.uid = computed(() => firebaseUser()?.uid);
+    this.uid = computed(() => firebaseUser()?.uid ?? null);
 
     onIdTokenChanged(this.afAuth, user => {
       this.email.set(user ? user.email : null);
@@ -94,7 +94,7 @@ export class AuthService extends BaseResourceService<PhenonetUser> {
   async changeEmail(newEmail: string, currentPassword: string): Promise<void> {
     try {
       if (await this.reauthUser(currentPassword)) {
-        await updateEmail(this.afAuth.currentUser, newEmail);
+        await updateEmail(this.afAuth.currentUser!, newEmail);
         this.alertService.infoMessage('E-Mail geändert', 'Die E-Mail wurde erfolgreich geändert.');
       }
     } catch (error) {
@@ -104,16 +104,16 @@ export class AuthService extends BaseResourceService<PhenonetUser> {
 
   async changePassword(currentPassword: string, newPassword: string): Promise<void> {
     if (await this.reauthUser(currentPassword)) {
-      updatePassword(this.afAuth.currentUser, newPassword)
+      updatePassword(this.afAuth.currentUser!, newPassword)
         .then(() => this.alertService.infoMessage('Passwort geändert', 'Das Passwort wurde erfolgreich geändert.'))
         .catch(error => this.errorHandling(error as FirebaseError));
     }
   }
 
   private async reauthUser(currentPassword: string) {
-    const credentials = EmailAuthProvider.credential(this.email(), currentPassword);
+    const credentials = EmailAuthProvider.credential(this.email()!, currentPassword);
     try {
-      await reauthenticateWithCredential(this.afAuth.currentUser, credentials);
+      await reauthenticateWithCredential(this.afAuth.currentUser!, credentials);
       return true;
     } catch (error) {
       return this.errorHandling(error as FirebaseError);
@@ -130,7 +130,7 @@ export class AuthService extends BaseResourceService<PhenonetUser> {
   ): Promise<void> {
     try {
       await createUserWithEmailAndPassword(this.afAuth, email, password);
-      void updateProfile(this.afAuth.currentUser, { displayName: nickname });
+      void updateProfile(this.afAuth.currentUser!, { displayName: nickname });
       this.upsert(
         'AuthService.register',
         {
@@ -139,7 +139,7 @@ export class AuthService extends BaseResourceService<PhenonetUser> {
           lastname: lastname,
           locale: locale
         },
-        this.afAuth.currentUser.uid
+        this.afAuth.currentUser!.uid
       );
     } catch (error) {
       return this.errorHandling(error as FirebaseError);
@@ -159,7 +159,7 @@ export class AuthService extends BaseResourceService<PhenonetUser> {
    * @returns @deprecated use signal instead
    */
   getUserId(): string | null {
-    return this.afAuth.currentUser?.uid;
+    return this.afAuth.currentUser?.uid ?? null;
   }
 
   private errorHandling(error: FirebaseError, throwError = false) {

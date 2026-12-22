@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { GoogleMap, MapMarker } from '@angular/google-maps';
 import { MatFabButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -13,18 +13,19 @@ import { GeoposService } from '../shared/geopos.service';
   selector: 'app-individual-edit-header',
   templateUrl: './individual-edit-header.widget.html',
   styleUrls: ['./individual-edit-header.widget.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [GoogleMap, MapMarker, MatIcon, MatFabButton, AsyncPipe]
 })
 export class IndividualEditHeaderComponent implements OnInit {
   private geoposService = inject(GeoposService);
 
-  @Input() individual$: ReplaySubject<Individual>;
+  @Input() individual$!: ReplaySubject<Individual>;
 
-  geopos$: Observable<google.maps.LatLngLiteral>;
+  geopos$!: Observable<google.maps.LatLngLiteral>;
 
-  zoom: number;
-  mapOptions: google.maps.MapOptions;
-  markerOptions: google.maps.MarkerOptions;
+  zoom!: number;
+  mapOptions!: google.maps.MapOptions;
+  markerOptions!: google.maps.MarkerOptions;
 
   ngOnInit(): void {
     this.mapOptions = {
@@ -59,7 +60,7 @@ export class IndividualEditHeaderComponent implements OnInit {
   }
 
   updateGeopos(event: google.maps.MapMouseEvent): void {
-    this.geoposService.update(event.latLng);
+    this.geoposService.update(event.latLng!);
   }
 
   locateMe(): void {

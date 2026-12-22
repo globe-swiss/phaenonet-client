@@ -6,7 +6,7 @@ export interface MaybeIdLike {
   id?: string;
 }
 
-export class PhenonetUser {
+export interface PhenonetUser {
   nickname: string;
   firstname: string;
   lastname: string;

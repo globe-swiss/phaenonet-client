@@ -4,7 +4,7 @@
     "codeceptjs-resemblehelper": "^1.9.7",
     "mocha": "^12.0.0",
     "mochawesome": "^8.0.0",
-    "playwright": "~1.51.1",
+    "playwright": "1.66.1",
     "uuid": "^11.1.0"
   },
   "description": "e2e test for phaenonet-client",

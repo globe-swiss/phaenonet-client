@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatCard, MatCardContent, MatCardHeader, MatCardSubtitle, MatCardTitle } from '@angular/material/card';
@@ -11,6 +11,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 @Component({
   templateUrl: './reset-password.page.html',
   styleUrls: ['./reset-password.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatCard,
     MatCardHeader,
@@ -41,7 +42,7 @@ export class ResetPasswordComponent implements OnInit {
   }
 
   resetPassword(): void {
-    this.authService.resetPassword(this.resetPasswordForm.controls.email.value).subscribe(_ => {
+    this.authService.resetPassword(this.resetPasswordForm.controls.email.value!).subscribe(_ => {
       this.resetPasswordEmailSent = true;
     });
   }

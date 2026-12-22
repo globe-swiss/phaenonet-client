@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { BaseResourceService } from '@core/services/base-resource.service';
 import { LanguageService } from '@core/services/language.service';
 import { combineLatest, Observable, of, Subscription } from 'rxjs';
-import { map, mergeAll, publishReplay, refCount, shareReplay } from 'rxjs/operators';
+import { map, mergeAll, shareReplay } from 'rxjs/operators';
 import configStatic_import from '~/assets/config_static.json';
 import { environment } from '~/environments/environment';
 import { AltitudeLimits } from '../models/altitude-limits.model';
@@ -75,15 +75,15 @@ export class MasterdataService extends BaseResourceService<unknown> implements O
   public phenoYear$: Observable<number>;
   public phenoYear: Signal<number>;
   private configDynamic$: Observable<ConfigDynamic>;
-  private configDynamic: ConfigDynamic;
+  private configDynamic!: ConfigDynamic;
   private configStatic = <ConfigStatic>configStatic_import;
 
   constructor() {
     super('definitions');
 
-    this.configDynamic$ = this.get('MasterdataService.configDynamic', 'config_dynamic').pipe(
-      shareReplay(1)
-    ) as Observable<ConfigDynamic>;
+    this.configDynamic$ = (
+      this.get('MasterdataService.configDynamic', 'config_dynamic') as Observable<ConfigDynamic>
+    ).pipe(shareReplay(1));
     this.availableYears$ = this.configDynamic$.pipe(
       map(config => this.range(config.phenoyear, config.first_year - 1, -1))
     );
@@ -92,7 +92,7 @@ export class MasterdataService extends BaseResourceService<unknown> implements O
       shareReplay(1)
     );
 
-    this.phenoYear = toSignal(this.phenoYear$);
+    this.phenoYear = toSignal(this.phenoYear$, { initialValue: new Date().getFullYear() });
     this.subscriptions.add(this.configDynamic$.subscribe(config => (this.configDynamic = config)));
   }
 
@@ -143,7 +143,7 @@ export class MasterdataService extends BaseResourceService<unknown> implements O
   individualToIcon(individual: Individual | MapIndividual): google.maps.Icon {
     let icon: google.maps.Icon;
     const icon_path = this.getIndividualIconPath(
-      individual.species,
+      individual.species!,
       hasSensor(individual),
       individual.source,
       individual.last_phenophase
@@ -263,7 +263,7 @@ export class MasterdataService extends BaseResourceService<unknown> implements O
 
   getPhenophasesFromIndividual(individual: Observable<Individual>): Observable<Phenophase[]> {
     return individual.pipe(
-      map(i => this.getPhenophases(i.species)),
+      map(i => this.getPhenophases(i.species!)),
       mergeAll()
     );
   }
@@ -286,9 +286,8 @@ export class MasterdataService extends BaseResourceService<unknown> implements O
 
   private getMasterdataValueFor<T extends MasterdataLike>(data: MasterdataCollection, id: string): Observable<T> {
     return this.getMasterdataFor<T>(data).pipe(
-      map(elements => elements.find(element => element.id === id)),
-      publishReplay(1),
-      refCount()
+      map(elements => elements.find(element => element.id === id)!),
+      shareReplay(1)
     );
   }
 
@@ -301,9 +300,8 @@ export class MasterdataService extends BaseResourceService<unknown> implements O
     id: string
   ): Observable<T> {
     return this.getSortedMasterdataFor<T>(data).pipe(
-      map(elements => elements.find(element => element.id === id)),
-      publishReplay(1),
-      refCount()
+      map(elements => elements.find(element => element.id === id)!),
+      shareReplay(1)
     );
   }
 

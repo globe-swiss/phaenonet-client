@@ -5,7 +5,7 @@
         <input
           matInput
           name="geopos"
-          [value]="geopos().lat + ', ' + geopos().lng"
+          [value]="geopos()?.lat + ', ' + geopos()?.lng"
           placeholder="{{ 'Standort (Geo-Koordinaten)' | translate }}"
           type="text"
           disabled
@@ -91,7 +91,7 @@
         />
       </mat-form-field>
       <span>%</span>
-      <img class="gradient-info-img" src="assets/img/info_gradient.png" />
+      <img class="gradient-info-img" src="assets/img/info_gradient.png" alt="Gradient info" />
     </div>
     <mat-form-field class="full-width">
       <mat-label>{{ 'Schatten' | translate }}</mat-label>

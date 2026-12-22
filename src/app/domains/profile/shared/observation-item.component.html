@@ -6,7 +6,12 @@
 >
   <div class="observation-item__image_container">
     @if (item.imgUrl$ | async) {
-      <img class="observation-item__image" data-test-id="observation-item__image" [src]="item.imgUrl$ | async" />
+      <img
+        class="observation-item__image"
+        data-test-id="observation-item__image"
+        [src]="item.imgUrl$ | async"
+        alt="Observation image"
+      />
     }
   </div>
   <div class="observation-item__description">
@@ -32,7 +37,7 @@
         <div class="observation-item__value">
           <span
             class="observation-item__phenophase-circle"
-            [style.background-color]="getColor(item.individual.last_phenophase)"
+            [style.background-color]="getColor(item.individual.last_phenophase ?? '')"
           ></span>
           {{ item.lastPhenophase.de | translate }}
         </div>

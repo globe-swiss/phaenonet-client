@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatOption } from '@angular/material/core';
 import { MatIcon } from '@angular/material/icon';
@@ -21,6 +21,7 @@ import { ObservationSpeciesItemComponent } from './observation-species-item.comp
   selector: 'app-observation-list',
   templateUrl: './observation-list.widget.html',
   styleUrls: ['./observation-list.widget.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslatePipe,
     MatSelect,
@@ -39,9 +40,9 @@ export class ObservationListComponent implements OnInit {
   private languageService = inject(LanguageService);
   private masterdataService = inject(MasterdataService);
 
-  @Input() userId: string;
+  @Input() userId!: string;
 
-  latestIndividualObservationsMap$: Observable<Array<[string, IndividualPhenophase[]]>>;
+  latestIndividualObservationsMap$!: Observable<Array<[string, IndividualPhenophase[]]>>;
 
   selectedYear = new ReplaySubject<number>(1);
 

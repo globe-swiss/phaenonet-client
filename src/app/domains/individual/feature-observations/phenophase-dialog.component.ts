@@ -1,7 +1,7 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { AsyncPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FieldValue } from '@angular/fire/firestore';
 import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
@@ -29,6 +29,7 @@ import { PhenophaseObservation } from '../shared/individual.model';
   selector: 'app-phenohase-dialog',
   styleUrls: ['./phenophase-dialog.component.scss'],
   templateUrl: 'phenophase-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatButton,
     MatIcon,
@@ -62,7 +63,7 @@ export class PhenophaseDialogComponent {
 
   set observationComment(value: string | FieldValue | null) {
     if (this.data.observation) {
-      this.data.observation.comment = value;
+      this.data.observation.comment = value as string | FieldValue;
     }
   }
 
@@ -72,10 +73,10 @@ export class PhenophaseDialogComponent {
     }
     this.data.observation.date = date;
   }
-  showTouchCalendar$: Observable<boolean>;
+  showTouchCalendar$!: Observable<boolean>;
 
-  originalDate: Observation['date'];
-  originalComment: Observation['comment'];
+  originalDate!: Observation['date'];
+  originalComment!: Observation['comment'];
 
   constructor() {
     const original = this.data.observation;
@@ -98,8 +99,8 @@ export class PhenophaseDialogComponent {
 
   deleteAndClose(): void {
     if (this.data.observation) {
-      this.data.observation.date = null;
-      this.data.observation.comment = null;
+      this.data.observation.date = null as unknown as Date;
+      this.data.observation.comment = null as unknown as string | FieldValue;
     }
     this.dialogRef.close();
   }

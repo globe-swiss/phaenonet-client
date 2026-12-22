@@ -32,13 +32,11 @@ export class LanguageService {
   }
 
   determineCurrentLang(): string {
-    let userLang = this.localService.localStorageGet(this.LOCALSTORAGE_KEY);
-    if (userLang != null) {
-      userLang = this.parseLang(userLang);
-    }
+    const storedLang = this.localService.localStorageGet(this.LOCALSTORAGE_KEY);
+    let userLang = storedLang != null ? this.parseLang(storedLang) : undefined;
     if (userLang == null) {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any
-      userLang = this.parseLang(navigator.language || ((navigator as any).userLanguage as string));
+      userLang = this.parseLang(navigator.language || ((navigator as any).userLanguage as string)) ?? undefined;
     }
     if (userLang != null) {
       return userLang;

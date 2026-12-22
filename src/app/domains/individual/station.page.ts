@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatOption } from '@angular/material/core';
 import { MatDatepicker, MatDatepickerInput } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
@@ -23,6 +23,7 @@ import { ObservationService } from './shared/observation.service';
 @Component({
   templateUrl: './station.page.html',
   styleUrls: ['./station.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IndividualHeaderComponent,
     TranslatePipe,
@@ -44,24 +45,24 @@ export class StationComponent extends BaseDetailComponent<Individual> implements
   private masterdataService = inject(MasterdataService);
   dialog = inject(MatDialog);
 
-  availablePhenophases$: Observable<Phenophase[]>;
-  availablePhenophaseGroups$: Observable<PhenophaseGroup[]>;
-  availableComments$: Observable<Comment[]>;
-  individualObservations$: Observable<Observation[]>;
-  phenophaseObservationsBySpecies$: Observable<SpeciesPhenophaseObservations[]>;
-  lastObservation: Observation;
-  years$: Observable<{ year: number; composedId: string }[]>;
-  id$: Observable<string>;
+  availablePhenophases$!: Observable<Phenophase[]>;
+  availablePhenophaseGroups$!: Observable<PhenophaseGroup[]>;
+  availableComments$!: Observable<Comment[]>;
+  individualObservations$!: Observable<Observation[]>;
+  phenophaseObservationsBySpecies$!: Observable<SpeciesPhenophaseObservations[]>;
+  lastObservation!: Observation;
+  years$!: Observable<{ year: number; composedId: string }[]>;
+  id$!: Observable<string>;
 
-  isFollowing$: Observable<boolean>;
+  isFollowing$!: Observable<boolean>;
 
-  staticComments = {};
+  staticComments: Record<string, string> = {};
 
   ngOnInit(): void {
     super.ngOnInit();
     this.titleService.setLocation('Messstation');
 
-    this.id$ = this.route.paramMap.pipe(map(params => params.get('id')));
+    this.id$ = this.route.paramMap.pipe(map(params => params.get('id') as string));
 
     this.individualObservations$ = this.id$.pipe(switchMap(id => this.observationService.listByIndividual(id)));
     this.availableComments$ = this.masterdataService.getComments();

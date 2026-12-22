@@ -6,7 +6,7 @@ import { Directive, HostListener, Input, output } from '@angular/core';
 })
 export class CopyClipboardDirective {
   @Input('appCopyClipboard')
-  public payload: string;
+  public payload!: string;
 
   public readonly copied = output<string>();
 
@@ -31,7 +31,7 @@ export class CopyClipboardDirective {
     if (navigator.userAgent.match(/ipad|iphone/i)) {
       const range = document.createRange();
       range.selectNodeContents(textArea);
-      const selection = window.getSelection();
+      const selection = window.getSelection()!;
       selection.removeAllRanges();
       selection.addRange(range);
       textArea.setSelectionRange(0, 999999);

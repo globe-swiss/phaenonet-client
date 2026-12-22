@@ -71,10 +71,10 @@ if (environment.production) {
   setSentryConsoleHandlers();
 }
 
-function sanitizeTransactionName(transaction: string) {
+function sanitizeTransactionName(transaction: string | undefined) {
   const regexp = new RegExp('/(individuals|stations|profile)/(?!new)([^/]*)');
-  if (regexp.test(transaction)) {
-    return transaction.replace(regexp, '/$1/:id');
+  if (regexp.test(transaction!)) {
+    return transaction!.replace(regexp, '/$1/:id');
   } else return transaction;
 }
 

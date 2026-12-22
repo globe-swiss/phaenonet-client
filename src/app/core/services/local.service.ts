@@ -57,7 +57,7 @@ export class LocalService {
 
   storageGet(storagetype: StorageType, key: string): string | undefined {
     if (this.storageAvailable(storagetype)) {
-      return this.getStorage(storagetype).getItem(key);
+      return this.getStorage(storagetype).getItem(key) ?? undefined;
     } else return undefined;
   }
 
@@ -79,7 +79,7 @@ export class LocalService {
   }
 
   storageAvailable(type: StorageType): boolean {
-    let storage: Storage;
+    let storage: Storage | undefined;
     try {
       storage = window[type];
       const x = '__storage_test__';
@@ -99,7 +99,7 @@ export class LocalService {
           // Firefox
           e.name === 'NS_ERROR_DOM_QUOTA_REACHED') &&
         // acknowledge QuotaExceededError only if there's something already stored
-        storage &&
+        storage !== undefined &&
         storage.length !== 0
       );
     }

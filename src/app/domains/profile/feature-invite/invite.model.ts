@@ -1,6 +1,6 @@
 import { FieldValue, Timestamp } from '@angular/fire/firestore';
 
-export class Invite {
+export interface Invite {
   user: string;
   email: string;
   locale: string;

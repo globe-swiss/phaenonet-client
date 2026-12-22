@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit, Signal, inject } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, Signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Storage, ref, uploadBytes } from '@angular/fire/storage';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -34,6 +34,7 @@ import { GeoposService } from '../shared/geopos.service';
   selector: 'app-individual-edit-form',
   templateUrl: './individual-edit-form.widget.html',
   styleUrls: ['./individual-edit-form.widget.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     FormsModule,
     ReactiveFormsModule,
@@ -58,25 +59,25 @@ export class IndividualEditViewComponent implements OnInit, OnDestroy {
   private alertService = inject(AlertService);
   private userService = inject(UserService);
 
-  @Input() individual$: ReplaySubject<Individual>;
-  @Input() createNewIndividual: boolean;
+  @Input() individual$!: ReplaySubject<Individual>;
+  @Input() createNewIndividual!: boolean;
   subscriptions = new Subscription();
 
-  fileToUpload: File = null;
+  fileToUpload: File | null = null;
   processing$ = new BehaviorSubject(false);
 
-  selectableSpecies$: Observable<Species[]>;
+  selectableSpecies$!: Observable<Species[]>;
 
-  selectableDescriptions$: Observable<Description[]>;
-  selectableExpositions$: Observable<Exposition[]>;
-  selectableShades$: Observable<Shade[]>;
-  selectableHabitats$: Observable<Habitat[]>;
-  selectableForests$: Observable<Forest[]>;
-  selectableDistances$: Observable<Distance[]>;
-  selectableIrrigations$: Observable<Irrigation[]>;
+  selectableDescriptions$!: Observable<Description[]>;
+  selectableExpositions$!: Observable<Exposition[]>;
+  selectableShades$!: Observable<Shade[]>;
+  selectableHabitats$!: Observable<Habitat[]>;
+  selectableForests$!: Observable<Forest[]>;
+  selectableDistances$!: Observable<Distance[]>;
+  selectableIrrigations$!: Observable<Irrigation[]>;
 
-  geopos: Signal<google.maps.LatLngLiteral>;
-  altitude: Signal<number>;
+  geopos: Signal<google.maps.LatLngLiteral | undefined>;
+  altitude: Signal<number | undefined>;
 
   createForm = new FormGroup({
     altitude: new FormControl<number>(0),
@@ -133,9 +134,9 @@ export class IndividualEditViewComponent implements OnInit, OnDestroy {
       individual.geopos = this.geoposService.getGeoPos();
       individual.altitude = this.geoposService.getAltitude();
 
-      this.individualService.upsert('IndividualEditFormWidget.save', individual).subscribe(result => {
+      this.individualService.upsert('IndividualEditFormWidget.save', individual as Individual).subscribe(result => {
         if (this.fileToUpload) {
-          this.uploadImage(result, this.fileToUpload);
+          this.uploadImage(result);
         } else {
           void this.router.navigate(['individuals', this.toIndividualId(result)]);
         }
@@ -145,14 +146,14 @@ export class IndividualEditViewComponent implements OnInit, OnDestroy {
 
   onFileSelected(event: Event): void {
     const target = event.target as HTMLInputElement;
-    const files = target.files;
+    const files = target.files!;
     this.fileToUpload = files.item(0);
   }
 
-  private uploadImage(individual: Individual, file: File) {
+  private uploadImage(individual: Individual) {
     const path = this.individualService.getImagePath(individual);
     const storageRef = ref(this.afStorage, path);
-    uploadBytes(storageRef, file, { contentType: file.type })
+    uploadBytes(storageRef, this.fileToUpload!, { contentType: this.fileToUpload!.type })
       .then(() => this.router.navigate(['individuals', this.toIndividualId(individual)]))
       .catch(() => {
         this.alertService.errorMessage(

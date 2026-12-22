@@ -1,7 +1,7 @@
 import { AltitudeGroup, AnalyticsType } from '../shared/statistics-common.model';
 import { Timestamp } from '@angular/fire/firestore';
 
-export class StatisticsYearlyValue {
+export interface StatisticsYearlyValue {
   max: Timestamp;
   median: Timestamp;
   min: Timestamp;
@@ -10,21 +10,21 @@ export class StatisticsYearlyValue {
   obs_sum: number;
 }
 
-export class StatisticsYearlySpecies {
+export interface StatisticsYearlySpecies {
   source: string;
   species: string;
   year: number;
   data: { [phenophase: string]: StatisticsYearlyValue };
 }
 
-export class StatisticsYearlyAltitude {
+export interface StatisticsYearlyAltitude {
   source: string;
   species: string;
   year: number;
   data: { [phenophase: string]: { [K in AltitudeGroup]: StatisticsYearlyValue } };
 }
 
-export class AnalyticsValue {
+export interface AnalyticsValue {
   phenophase: string;
   max: Date;
   median: Date;
@@ -33,7 +33,7 @@ export class AnalyticsValue {
   quantile_75: Date;
 }
 
-export class Analytics {
+export interface Analytics {
   source: string;
   species: string;
   type: AnalyticsType;

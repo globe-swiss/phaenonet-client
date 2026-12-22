@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { BaseDetailComponent } from '@core/components/base-detail.component';
 import { AuthService } from '@core/services/auth.service';
@@ -19,6 +19,7 @@ import { IndividualSubscriptionButtonComponent } from '@shared/components/featur
 @Component({
   templateUrl: './individual.page.html',
   styleUrls: ['./individual.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IndividualHeaderComponent,
     IndividualSubscriptionButtonComponent,
@@ -36,9 +37,9 @@ export class IndividualDetailComponent extends BaseDetailComponent<Individual> i
   private authService = inject(AuthService);
   private masterdataService = inject(MasterdataService);
 
-  isEditable$: Observable<boolean>;
-  isOwn$: Observable<boolean>;
-  isLoggedIn: boolean;
+  isEditable$!: Observable<boolean>;
+  isOwn$!: Observable<boolean>;
+  isLoggedIn!: boolean;
 
   ngOnInit(): void {
     super.ngOnInit();

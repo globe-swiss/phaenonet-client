@@ -16,6 +16,7 @@ export default [
       sourceType: 'commonjs',
       globals: {
         ...globals.browser,
+        ...globals.node,
         ...globals.commonjs,
         ...globals.es2021,
         ...codeceptjs.environments.codeceptjs.globals

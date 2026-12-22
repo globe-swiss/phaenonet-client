@@ -1,3 +1,3 @@
-export class InviteDialogData {
+export interface InviteDialogData {
   email: string;
 }

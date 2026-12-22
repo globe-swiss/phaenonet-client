@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { GoogleMap, MapMarker } from '@angular/google-maps';
 import { basemaps, MapType } from '@shared/models/basemaps.model';
 import { Individual } from '@shared/models/individual.model';
@@ -12,19 +12,20 @@ import { filter, map, mergeAll } from 'rxjs/operators';
   selector: 'app-individual-header-map',
   templateUrl: './individual-header-map.widget.html',
   styleUrls: ['./individual-header-map.widget.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [GoogleMap, MapMarker, AsyncPipe]
 })
 export class IndividualHeaderMapComponent implements OnInit {
   private individualService = inject(IndividualService);
   private masterdataService = inject(MasterdataService);
 
-  @Input() individual$: ReplaySubject<Individual>;
+  @Input() individual$!: ReplaySubject<Individual>;
 
-  mapOptions: google.maps.MapOptions;
-  markerOptions$: Observable<google.maps.MarkerOptions>;
-  center$: Observable<google.maps.LatLngLiteral>;
+  mapOptions!: google.maps.MapOptions;
+  markerOptions$!: Observable<google.maps.MarkerOptions>;
+  center$!: Observable<google.maps.LatLngLiteral>;
 
-  imageUrl$: Observable<string>;
+  imageUrl$!: Observable<string>;
 
   ngOnInit(): void {
     this.mapOptions = {
@@ -60,6 +61,6 @@ export class IndividualHeaderMapComponent implements OnInit {
       filter(individual => individual !== undefined),
       map(individual => this.individualService.getImageUrl(individual, true)),
       mergeAll()
-    );
+    ) as Observable<string>;
   }
 }

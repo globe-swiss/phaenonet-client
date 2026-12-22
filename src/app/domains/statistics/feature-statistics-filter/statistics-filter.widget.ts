@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { StatisticsFilterService } from '../shared/statistics-filter.service';
 
@@ -13,12 +13,18 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { AllType, allValue, SourceType, sourceValues, TranslatableFilterType } from '@shared/models/source-type.model';
 import { Observable, of, Subscription } from 'rxjs';
 import { AltitudeGroup, AnalyticsType } from '../shared/statistics-common.model';
-import { altitudeGroupValues, FilterGraphType, YearFilterType } from '../shared/statistics-filter.model';
+import {
+  altitudeGroupValues,
+  FilterGraphType,
+  StatisticFilters,
+  YearFilterType
+} from '../shared/statistics-filter.model';
 
 @Component({
   selector: 'app-statistics-filter',
   templateUrl: './statistics-filter.widget.html',
   styleUrls: ['./statistics-filter.widget.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     FormsModule,
     ReactiveFormsModule,
@@ -40,32 +46,40 @@ export class StatisticFilterComponent implements OnInit {
   private subscriptions = new Subscription();
 
   filter: FormGroup<{
-    year: FormControl<YearFilterType>;
-    datasource: FormControl<AllType | SourceType>;
-    analyticsType: FormControl<AnalyticsType>;
-    species: FormControl<string>;
-    phenophase: FormControl<string>;
-    altitude: FormControl<AllType | AltitudeGroup>;
-    graph: FormControl<FilterGraphType>;
+    year: FormControl<YearFilterType | null>;
+    datasource: FormControl<AllType | SourceType | null>;
+    analyticsType: FormControl<AnalyticsType | null>;
+    species: FormControl<string | null>;
+    phenophase: FormControl<string | null>;
+    altitude: FormControl<AllType | AltitudeGroup | null>;
+    graph: FormControl<FilterGraphType | null>;
   }>;
 
-  selectableYears$: Observable<string[]>;
-  selectableSources$: Observable<(AllType | SourceType)[]>;
-  selectableAnalyticsTypes$: Observable<AnalyticsType[]>;
-  selectableSpecies$: Observable<TranslatableFilterType[]>;
-  selectablePhenophases$: Observable<TranslatableFilterType[]>;
-  selectableAltitudeGroups$: Observable<(AllType | AltitudeGroup)[]>;
+  selectableYears$!: Observable<string[]>;
+  selectableSources$!: Observable<(AllType | SourceType)[]>;
+  selectableAnalyticsTypes$!: Observable<AnalyticsType[]>;
+  selectableSpecies$!: Observable<TranslatableFilterType[]>;
+  selectablePhenophases$!: Observable<TranslatableFilterType[]>;
+  selectableAltitudeGroups$!: Observable<(AllType | AltitudeGroup)[]>;
 
   constructor() {
     this.filter = this.fb.group({
-      year: [],
-      datasource: [],
-      analyticsType: [],
-      species: [],
-      phenophase: [],
-      altitude: [],
-      graph: []
-    });
+      year: [null],
+      datasource: [null],
+      analyticsType: [null],
+      species: [null],
+      phenophase: [null],
+      altitude: [null],
+      graph: [null]
+    }) as unknown as FormGroup<{
+      year: FormControl<YearFilterType | null>;
+      datasource: FormControl<AllType | SourceType | null>;
+      analyticsType: FormControl<AnalyticsType | null>;
+      species: FormControl<string | null>;
+      phenophase: FormControl<string | null>;
+      altitude: FormControl<AllType | AltitudeGroup | null>;
+      graph: FormControl<FilterGraphType | null>;
+    }>;
   }
 
   ngOnInit() {
@@ -86,7 +100,7 @@ export class StatisticFilterComponent implements OnInit {
 
     this.subscriptions.add(
       this.filter.valueChanges.subscribe(value => {
-        this.statisticsFilterService.updateFilters(value);
+        this.statisticsFilterService.updateFilters(value as Partial<StatisticFilters>);
       })
     );
 

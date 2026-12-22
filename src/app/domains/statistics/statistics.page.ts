@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TitleService } from '@core/services/title.service';
 import { map, Observable } from 'rxjs';
@@ -12,6 +12,7 @@ import { StatisticsFilterService } from './shared/statistics-filter.service';
   encapsulation: ViewEncapsulation.None,
   templateUrl: './statistics.page.html',
   styleUrls: ['./statistics.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     FormsModule,
     ReactiveFormsModule,
@@ -25,7 +26,7 @@ export class StatisticsComponent implements OnInit {
   private titleService = inject(TitleService);
   private statisticsFilterService = inject(StatisticsFilterService);
 
-  currentGraph$: Observable<FilterGraphType>;
+  currentGraph$!: Observable<FilterGraphType>;
 
   ngOnInit(): void {
     this.titleService.setLocation('Auswertungen');

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { BaseDetailComponent } from '@core/components/base-detail.component';
 import { TitleService } from '@core/services/title.service';
 import { Individual } from '@shared/models/individual.model';
@@ -9,13 +9,14 @@ import { IndividualEditHeaderComponent } from './individual-edit-header.widget';
 @Component({
   templateUrl: './individual-edit.page.html',
   styleUrls: ['./individual-edit.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [IndividualEditViewComponent, IndividualEditHeaderComponent]
 })
 export class IndividualEditComponent extends BaseDetailComponent<Individual> implements OnInit {
   private titleService = inject(TitleService);
   protected resourceService = inject(IndividualService);
 
-  isNewIndividual: boolean;
+  isNewIndividual!: boolean;
 
   ngOnInit(): void {
     super.ngOnInit();

@@ -5,7 +5,7 @@
   </div>
   <div class="masterdata-info__label">{{ 'Höhe' | translate }}</div>
   <div class="masterdata-info__value" data-test-id="altitude">
-    <span class="masterdata-info__value">{{ (individual$ | async)?.altitude | round }}</span>
+    <span class="masterdata-info__value">{{ (individual$ | async)?.altitude ?? 0 | round }}</span>
     <span class="masterdata-info__value-addition" translate> {{ 'm ü. M.' }}</span>
   </div>
   <div class="masterdata-info__label">{{ 'Exposition' | translate }}</div>

@@ -1,7 +1,7 @@
 import { Timestamp } from '@angular/fire/firestore';
 import { SourceType } from '@shared/models/source-type.model';
 
-export class Activity {
+export interface Activity {
   action?: string;
   activity_date: Timestamp;
   followers: [string];

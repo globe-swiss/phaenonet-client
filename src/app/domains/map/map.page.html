@@ -3,7 +3,7 @@
     @for (individualWithMarkerOpts of mapMarkers$ | async; track individualWithMarkerOpts) {
       <map-marker
         #marker="mapMarker"
-        [position]="individualWithMarkerOpts.geopos"
+        [position]="individualWithMarkerOpts.geopos!"
         [options]="individualWithMarkerOpts.markerOptions"
         (mapClick)="openInfoWindow(marker, individualWithMarkerOpts.individualId)"
         data-test-id="map-marker"
@@ -15,13 +15,18 @@
         <div [routerLink]="d.url" class="map__info-window">
           <div class="map__info-window-image-container">
             @if (d.imgUrl$ | async) {
-              <img class="map__info-window-image" [src]="d.imgUrl$ | async" data-test-id="individual-image" />
+              <img
+                class="map__info-window-image"
+                [src]="d.imgUrl$ | async"
+                alt="Individual image"
+                data-test-id="individual-image"
+              />
             }
           </div>
           <div class="map__info-window-text">
             <div class="map__info-window-label">
               {{ d.species_name | translate }}
-              <app-sensors-badge [sensorLiveData]="d.sensor"></app-sensors-badge>
+              <app-sensors-badge [sensorLiveData]="d.sensor!"></app-sensors-badge>
             </div>
             <div class="map__info-window-value">{{ d.individual_name }}</div>
             @if (d.phenophase_name) {
@@ -38,7 +43,12 @@
       }
       @if (infoWindowData$ | async | guardType: isStationInfoWindowData; as d) {
         <div class="map__info-window" [routerLink]="d.url">
-          <img src="assets/img/pic_placeholder.svg" style="max-height: 100px" data-test-id="individual-placeholder" />
+          <img
+            src="assets/img/pic_placeholder.svg"
+            alt="Placeholder"
+            style="max-height: 100px"
+            data-test-id="individual-placeholder"
+          />
           <div class="map__info-window-text">
             <div class="map__info-window-caption">{{ d.source | translate }}</div>
             <div>{{ d.individual_name }}</div>

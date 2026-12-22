@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { Router, RouterLink } from '@angular/router';
@@ -16,6 +16,7 @@ import { ObservationService } from '../shared/observation.service';
   selector: 'app-individual-buttons',
   templateUrl: './individual-buttons.widget.html',
   styleUrls: ['./individual-buttons.widget.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MatButton, RouterLink, AsyncPipe, TranslatePipe]
 })
 export class IndividualDescriptionButtonsComponent {
@@ -25,9 +26,9 @@ export class IndividualDescriptionButtonsComponent {
   private observationService = inject(ObservationService);
   private alertService = inject(AlertService);
 
-  @Input() individual$: Observable<Individual>; // injected ReplaySubject
-  @Input() isEditable$: Observable<boolean>;
-  @Input() individualId: string;
+  @Input() individual$!: Observable<Individual>; // injected ReplaySubject
+  @Input() isEditable$!: Observable<boolean>;
+  @Input() individualId!: string;
 
   deleteIndividual(): void {
     this.observationService

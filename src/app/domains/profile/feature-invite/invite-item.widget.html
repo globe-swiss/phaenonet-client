@@ -2,6 +2,7 @@
   <img
     class="invite-card__image"
     src="assets/img/user_placeholder.svg"
+    alt="User image"
     [style.cursor]="item.register_user ? 'pointer' : 'default'"
     [routerLink]="item.register_user ? ['/profile', item.register_user] : []"
   />
@@ -26,7 +27,7 @@
     <div class="invite-card__button-group">
       @if (item.register_date) {
         <app-user-subscription-button
-          [userId]="item.register_user"
+          [userId]="item.register_user!"
           [mode]="'COMPACT'"
           [nomargin]="true"
         ></app-user-subscription-button>

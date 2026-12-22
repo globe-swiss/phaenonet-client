@@ -34,11 +34,14 @@ export class FirestoreDebugService {
     }
   }
 
-  private map2obj(map: Map<string, number>) {
-    return Array.from(map).reduce((obj, [key, value]) => {
-      obj[key] = value;
-      return obj;
-    }, {});
+  private map2obj(map: Map<string, number>): Record<string, number> {
+    return Array.from(map).reduce(
+      (obj, [key, value]) => {
+        obj[key] = value;
+        return obj;
+      },
+      {} as Record<string, number>
+    );
   }
 
   public show(): void {

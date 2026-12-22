@@ -1,4 +1,4 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { MaybeIdLike } from '@core/core.model';
@@ -12,12 +12,13 @@ import { InviteService } from './invite.service';
   selector: 'app-invite-item',
   templateUrl: './invite-item.widget.html',
   styleUrls: ['./invite-item.widget.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterLink, UserSubscriptionButtonComponent, MatButton, TranslatePipe, ShortdatePipe]
 })
 export class InviteItemComponent {
   private inviteService = inject(InviteService);
 
-  @Input() item: Invite & MaybeIdLike;
+  @Input() item!: Invite & MaybeIdLike;
 
   resendInvite(): void {
     if (this.item.id) {

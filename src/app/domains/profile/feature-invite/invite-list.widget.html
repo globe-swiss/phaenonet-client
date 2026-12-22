@@ -2,7 +2,7 @@
   @let openInvites = openInvites$ | async;
   @let acceptedInvites = acceptedInvites$ | async;
 
-  @if (openInvites?.length > 0) {
+  @if ((openInvites?.length ?? 0) > 0) {
     <div class="invite-list__title">
       <h2 translate>OFFENE EINLADUNGEN</h2>
     </div>
@@ -14,7 +14,7 @@
     </div>
   }
 
-  @if (acceptedInvites?.length > 0) {
+  @if ((acceptedInvites?.length ?? 0) > 0) {
     <div class="invite-list__title">
       <h2 translate>ANGENOMMENE EINLADUNGEN</h2>
     </div>

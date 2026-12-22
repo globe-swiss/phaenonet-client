@@ -63,7 +63,7 @@
       "matchPackageNames": ["/^@ngx-translate//"]
     },
     {
-      "description": "Playwright pinned to ~1.51.x due to compatibility issues",
+      "description": "Playwright is updated by hand: a new version can change rendering (base images) and route matching",
       "enabled": false,
       "matchPackageNames": ["playwright"]
     },

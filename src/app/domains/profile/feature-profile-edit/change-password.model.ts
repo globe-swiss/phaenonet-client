@@ -1,4 +1,4 @@
-export class ChangePasswordData {
+export interface ChangePasswordData {
   currentPassword: string;
   password: string;
 }

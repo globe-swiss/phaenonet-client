@@ -1,4 +1,14 @@
-import { Component, HostListener, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, inject } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  SimpleChanges,
+  inject,
+  ChangeDetectionStrategy
+} from '@angular/core';
 import { ObservationService } from '@app/domains/individual/shared/observation.service';
 import { TranslateService } from '@ngx-translate/core';
 import { Individual } from '@shared/models/individual.model';
@@ -19,6 +29,7 @@ import { mergeMap } from 'rxjs/operators';
 @Component({
   selector: 'app-individual-header-graph',
   templateUrl: './individual-header-graph.widget.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./individual-header-graph.widget.scss']
 })
 export class IndividualHeaderGraphComponent implements OnInit, OnChanges, OnDestroy {
@@ -28,9 +39,9 @@ export class IndividualHeaderGraphComponent implements OnInit, OnChanges, OnDest
   private observationService = inject(ObservationService);
   private translateService = inject(TranslateService);
 
-  @Input() individual$: ReplaySubject<Individual>;
-  @Input() displayTemperature: boolean;
-  @Input() displayHumidity: boolean;
+  @Input() individual$!: ReplaySubject<Individual>;
+  @Input() displayTemperature!: boolean;
+  @Input() displayHumidity!: boolean;
 
   subscriptions = new Subscription();
 
@@ -41,8 +52,8 @@ export class IndividualHeaderGraphComponent implements OnInit, OnChanges, OnDest
   };
 
   initialized = false;
-  sensorData$: Observable<DailySensorData[]>;
-  observations$: Observable<Observation[]>;
+  sensorData$!: Observable<DailySensorData[]>;
+  observations$!: Observable<Observation[]>;
   changeEvent$ = new BehaviorSubject(0);
   ngOnChanges(_changes: SimpleChanges): void {
     // re-render the svg on temperature/humidity selection
@@ -90,6 +101,9 @@ export class IndividualHeaderGraphComponent implements OnInit, OnChanges, OnDest
     const svg = select<SVGGraphicsElement, unknown>('#individual-header-graph');
 
     const boundingBox = svg.node()?.getBoundingClientRect();
+    if (!boundingBox) {
+      return;
+    }
 
     svg.selectAll('*').remove();
 
@@ -105,7 +119,9 @@ export class IndividualHeaderGraphComponent implements OnInit, OnChanges, OnDest
     const xScale = scaleTime()
       .domain([new Date(individual.year - 1, 11, 0), new Date(individual.year, 11, 31)])
       .range([0, width]);
-    const xAxisTicks = axisBottom(xScale).ticks(4).tickFormat(timeFormat(''));
+    const xAxisTicks = axisBottom(xScale)
+      .ticks(4)
+      .tickFormat(timeFormat('') as (domainValue: Date | { valueOf(): number }, index: number) => string);
     const xAxisLabels = axisBottom(xScale)
       .tickValues([
         new Date(individual.year, 1, 15),
@@ -114,14 +130,22 @@ export class IndividualHeaderGraphComponent implements OnInit, OnChanges, OnDest
         new Date(individual.year, 10, 15)
       ])
       .tickSize(0)
-      .tickFormat(timeFormat('Q%q'));
+      .tickFormat(timeFormat('Q%q') as (domainValue: Date | { valueOf(): number }, index: number) => string);
     const tempScale = scaleLinear()
-      .domain(extent(sensorData.flatMap(d => [d.soilTemperature, d.airTemperature])))
+      .domain(
+        extent(
+          sensorData.flatMap(d => [d.soilTemperature, d.airTemperature]).filter((v): v is number => v !== undefined)
+        ) as [number, number]
+      )
       .range([height, 0])
       .nice();
     const tempAxis = axisLeft(tempScale);
     const humidityScale = scaleLinear()
-      .domain(extent(sensorData.flatMap(d => [d.soilHumidity, d.airHumidity])))
+      .domain(
+        extent(
+          sensorData.flatMap(d => [d.soilHumidity, d.airHumidity]).filter((v): v is number => v !== undefined)
+        ) as [number, number]
+      )
       .range([height, 0])
       .nice();
     const humidityAxis = axisLeft(humidityScale);
